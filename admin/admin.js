@@ -486,6 +486,7 @@
             <option value="all">全部类型</option>
             ${types.map((t) => `<option value="${esc(t)}" ${f.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
           </select>
+          <button class="adm-btn primary" data-upload="1">新增上传</button>
         </div>
 
         <p class="adm-note" style="margin:12px 0 10px">
@@ -841,6 +842,10 @@
   /* ---------------- 交互 ---------------- */
 
   function bindView(root) {
+    root.querySelectorAll('[data-upload]').forEach((btn) => {
+      btn.addEventListener('click', openUpload);
+    });
+
     root.querySelectorAll('[data-go]').forEach((btn) => {
       btn.addEventListener('click', () => go(btn.dataset.go));
     });
@@ -1298,6 +1303,327 @@
     window.addEventListener('hashchange', syncFromHash);
   }
 
+  /* ---------------- 新增试卷上传 ---------------- */
+
+  let pendingUploads = [];
+
+  function detectModule(name) {
+    const text = String(name || '').trim();
+    return DATA.modules.find((m) => m.name === text || (text && text.indexOf(m.name) >= 0)) ||
+      { id: 'other', name: text || '其他' };
+  }
+
+  function makePaper(fields) {
+    const module = detectModule(fields.moduleName);
+    return {
+      id: 'up_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      title: String(fields.title || '').trim().slice(0, 160),
+      moduleId: module.id,
+      moduleName: module.name,
+      region: String(fields.region || '其他').trim().slice(0, 30),
+      year: Math.max(0, Number(fields.year) || 0),
+      type: String(fields.type || '上传').trim().slice(0, 20),
+      questions: Math.max(0, Number(fields.questions) || 0),
+      kps: [],
+      file: '运营端上传',
+      practice: 0,
+      accuracy: 0
+    };
+  }
+
+  function parseMarkdown(text, defaults) {
+    const fm = {};
+    let body = text;
+    const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (match) {
+      body = text.slice(match[0].length);
+      match[1].split(/\r?\n/).forEach((line) => {
+        const at = line.indexOf(':');
+        if (at > 0) fm[line.slice(0, at).trim()] = line.slice(at + 1).trim().replace(/^"|"$/g, '');
+      });
+    }
+    const heading = (body.match(/^#\s+(.+)$/m) || [])[1];
+    const title = String(fm['试卷'] || heading || defaults.title || '').trim();
+    if (!title) return [];
+    let questions = Number(fm['题数']) || 0;
+    if (!questions) {
+      const found = body.match(/^##\s*第\s*\d+\s*题/gm);
+      questions = found ? found.length : 0;
+    }
+    return [makePaper({
+      title,
+      moduleName: fm['模块'] || defaults.moduleName,
+      region: fm['地区'] || defaults.region,
+      year: fm['年份'] || defaults.year,
+      type: fm['类型'] || '上传',
+      questions
+    })];
+  }
+
+  function normalizeJsonPaper(raw, defaults) {
+    if (!raw || typeof raw !== 'object') return null;
+    const title = String(raw.title || raw['试卷'] || '').trim();
+    if (!title) return null;
+    return makePaper({
+      title,
+      moduleName: raw.moduleName || raw['模块'] || defaults.moduleName,
+      region: raw.region || raw['地区'] || defaults.region,
+      year: raw.year || raw['年份'] || defaults.year,
+      type: raw.type || raw['类型'] || '上传',
+      questions: raw.questions || raw['题数'] || (Array.isArray(raw.items) ? raw.items.length : 0)
+    });
+  }
+
+  function parseJsonText(text, defaults) {
+    let data;
+    try { data = JSON.parse(text); } catch (e) { return []; }
+    const list = [];
+    if (data && Array.isArray(data.papers)) {
+      data.papers.forEach((p) => {
+        const paper = normalizeJsonPaper(p, defaults);
+        if (paper) list.push(paper);
+      });
+    } else if (Array.isArray(data)) {
+      if (data.length && (data[0].title || data[0]['试卷'])) {
+        data.forEach((p) => {
+          const paper = normalizeJsonPaper(p, defaults);
+          if (paper) list.push(paper);
+        });
+      } else if (data.length) {
+        list.push(makePaper({
+          title: defaults.title || '导入题目',
+          moduleName: defaults.moduleName,
+          region: defaults.region,
+          year: defaults.year,
+          questions: data.length
+        }));
+      }
+    } else if (data && (data.title || data['试卷'])) {
+      const paper = normalizeJsonPaper(data, defaults);
+      if (paper) list.push(paper);
+    }
+    return list;
+  }
+
+  function splitCsvLine(line) {
+    const cells = [];
+    let cur = '';
+    let quote = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (quote) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') quote = false;
+        else cur += ch;
+      } else if (ch === '"') quote = true;
+      else if (ch === ',') { cells.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    cells.push(cur);
+    return cells.map((s) => s.trim());
+  }
+
+  function parseCsvText(text, defaults) {
+    const lines = text.split(/\r?\n/).filter((line) => line.trim());
+    if (lines.length < 2) return [];
+    const head = splitCsvLine(lines[0]);
+    const idx = {};
+    head.forEach((h, i) => {
+      if (/试卷|标题|title/i.test(h)) idx.title = i;
+      if (/模块/.test(h)) idx.module = i;
+      if (/地区/.test(h)) idx.region = i;
+      if (/年份/.test(h)) idx.year = i;
+      if (/题数|题量/.test(h)) idx.questions = i;
+      if (/类型/.test(h)) idx.type = i;
+    });
+    if (idx.title === undefined) return [];
+    const out = [];
+    lines.slice(1).forEach((line) => {
+      const cells = splitCsvLine(line);
+      if (!cells[idx.title]) return;
+      out.push(makePaper({
+        title: cells[idx.title],
+        moduleName: idx.module !== undefined ? cells[idx.module] : defaults.moduleName,
+        region: idx.region !== undefined ? cells[idx.region] : defaults.region,
+        year: idx.year !== undefined ? cells[idx.year] : defaults.year,
+        type: idx.type !== undefined ? cells[idx.type] : '上传',
+        questions: idx.questions !== undefined ? cells[idx.questions] : 0
+      }));
+    });
+    return out;
+  }
+
+  function parseText(name, text, defaults) {
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    if (ext === 'json') return parseJsonText(text, defaults);
+    if (ext === 'csv') return parseCsvText(text, defaults);
+    return parseMarkdown(text, defaults);
+  }
+
+  function mergePapers(list) {
+    const seen = new Set(DATA.papers.map((p) => p.id));
+    list.forEach((p) => {
+      if (!seen.has(p.id)) {
+        DATA.papers.push(p);
+        seen.add(p.id);
+      }
+    });
+    DATA.totals.papers = DATA.papers.length;
+    DATA.totals.questions = DATA.papers.reduce((sum, p) => sum + (Number(p.questions) || 0), 0);
+    papers = buildPapers(DATA.papers);
+  }
+
+  function openUpload() {
+    if (document.getElementById('admUpload')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'adm-upload-overlay';
+    wrap.id = 'admUpload';
+    wrap.innerHTML = `
+      <div class="adm-upload-card" role="dialog" aria-modal="true" aria-labelledby="admUploadTitle">
+        <div class="adm-upload-head">
+          <div><h2 id="admUploadTitle">新增试卷</h2><p>支持 Markdown / TXT / JSON / CSV，可上传文件或直接粘贴内容</p></div>
+          <button class="adm-drawer-close" data-uclose aria-label="关闭">${ICON.close}</button>
+        </div>
+        <div class="adm-upload-body">
+          <label class="adm-drop" id="admDrop">
+            <input type="file" hidden multiple accept=".md,.markdown,.txt,.json,.csv" id="admFile" />
+            <strong>点击选择文件，或拖拽到这里</strong>
+            <span>.md / .markdown / .txt / .json / .csv，可多选</span>
+          </label>
+          <div class="adm-upload-or">或粘贴内容</div>
+          <textarea class="adm-upload-text" id="admPaste" rows="5" placeholder="粘贴 Markdown（含 --- frontmatter）或 JSON 试卷数据"></textarea>
+          <div class="adm-upload-fields">
+            <label class="adm-field"><span>默认模块</span>
+              <select class="adm-select" id="admModule">${DATA.modules.map((m) => `<option value="${m.name}">${m.name}</option>`).join('')}</select>
+            </label>
+            <label class="adm-field"><span>默认地区</span><input type="text" id="admRegion" value="其他" /></label>
+            <label class="adm-field"><span>默认年份</span><input type="text" id="admYear" value="2026" /></label>
+          </div>
+          <div class="adm-preview" id="admPreview"></div>
+        </div>
+        <div class="adm-upload-foot">
+          <button class="adm-btn" data-uclose>取消</button>
+          <span style="flex:1"></span>
+          <button class="adm-btn primary" id="admImport" disabled>导入 0 份试卷</button>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+
+    const preview = wrap.querySelector('#admPreview');
+    const importBtn = wrap.querySelector('#admImport');
+    const paste = wrap.querySelector('#admPaste');
+    const drop = wrap.querySelector('#admDrop');
+    const fileInput = wrap.querySelector('#admFile');
+
+    const defaults = () => ({
+      title: '运营端上传试卷',
+      moduleName: wrap.querySelector('#admModule').value,
+      region: wrap.querySelector('#admRegion').value.trim() || '其他',
+      year: wrap.querySelector('#admYear').value.trim() || '2026'
+    });
+
+    function renderPreview() {
+      preview.innerHTML = pendingUploads.length
+        ? pendingUploads.slice(0, 8).map((p) => `
+            <div class="adm-preview-row"><strong>${esc(p.title)}</strong>
+            <span>${p.moduleName} · ${p.year || '—'} · ${p.questions} 题</span></div>`).join('') +
+          (pendingUploads.length > 8 ? `<p class="adm-note">…另有 ${pendingUploads.length - 8} 份试卷</p>` : '')
+        : '<p class="adm-note">尚未解析到试卷，可上传文件或粘贴内容。</p>';
+      importBtn.disabled = pendingUploads.length === 0;
+      importBtn.textContent = `导入 ${pendingUploads.length} 份试卷`;
+    }
+
+    function addParsed(list) {
+      list.forEach((p) => {
+        if (p && p.title) pendingUploads.push(p);
+      });
+      renderPreview();
+    }
+
+    function readFiles(files) {
+      Array.prototype.slice.call(files).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = function () {
+          addParsed(parseText(file.name, String(reader.result || ''), defaults()));
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    wrap.querySelectorAll('[data-uclose]').forEach((btn) => btn.addEventListener('click', () => wrap.remove()));
+    wrap.addEventListener('click', (event) => {
+      if (event.target === wrap) wrap.remove();
+    });
+
+    drop.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      readFiles(fileInput.files);
+      fileInput.value = '';
+    });
+
+    ['dragover', 'dragenter'].forEach((type) => {
+      drop.addEventListener(type, (event) => {
+        event.preventDefault();
+        drop.classList.add('is-drag');
+      });
+    });
+    ['dragleave', 'drop'].forEach((type) => {
+      drop.addEventListener(type, (event) => {
+        event.preventDefault();
+        drop.classList.remove('is-drag');
+      });
+    });
+    drop.addEventListener('drop', (event) => {
+      if (event.dataTransfer && event.dataTransfer.files) readFiles(event.dataTransfer.files);
+    });
+
+    let pasteTimer = null;
+    paste.addEventListener('input', () => {
+      clearTimeout(pasteTimer);
+      pasteTimer = setTimeout(() => {
+        pendingUploads = [];
+        if (paste.value.trim()) addParsed(parseText('paste.md', paste.value, defaults()));
+        else renderPreview();
+      }, 350);
+    });
+
+    wrap.querySelectorAll('#admModule, #admRegion, #admYear').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!paste.value.trim()) return;
+        pendingUploads = [];
+        addParsed(parseText('paste.md', paste.value, defaults()));
+      });
+    });
+
+    importBtn.addEventListener('click', async () => {
+      if (!pendingUploads.length) return;
+      const list = pendingUploads.slice();
+      importBtn.disabled = true;
+      importBtn.textContent = '导入中…';
+      let saved = false;
+      try {
+        const res = await fetch('/api/papers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-ops-user': AUTH.user, 'x-ops-pass': AUTH.pass },
+          body: JSON.stringify({ papers: list })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        saved = true;
+      } catch (e) {
+        const local = readStore('zhijin.ops.uploads', []);
+        writeStore('zhijin.ops.uploads', (Array.isArray(local) ? local : []).concat(list));
+      }
+      mergePapers(list);
+      wrap.remove();
+      state.bank.page = 1;
+      render();
+      toast(saved ? `已导入 ${list.length} 份试卷，云端已保存` : `接口不可用，已导入 ${list.length} 份试卷到本机演示数据`);
+    });
+
+    renderPreview();
+    wrap.querySelector('#admPaste').focus();
+  }
+
   /* ---------------- 登录与启动 ---------------- */
 
   function sessionValid() {
@@ -1364,6 +1690,23 @@
       document.getElementById('viewRoot').innerHTML = `<section class="adm-card"><div class="adm-empty">题库数据加载失败：${esc(error.message)}。请刷新重试。</div></section>`;
       return;
     }
+
+    try {
+      const res = await fetch('/api/papers', { cache: 'no-store' });
+      if (res.ok) {
+        const payload = await res.json();
+        if (Array.isArray(payload.papers) && payload.papers.length) {
+          DATA.papers = DATA.papers.concat(payload.papers);
+        }
+      }
+    } catch (e) { /* 静态环境无接口时忽略 */ }
+
+    const localUploads = readStore('zhijin.ops.uploads', []);
+    if (Array.isArray(localUploads) && localUploads.length) {
+      DATA.papers = DATA.papers.concat(localUploads);
+    }
+    DATA.totals.papers = DATA.papers.length;
+    DATA.totals.questions = DATA.papers.reduce((sum, p) => sum + (Number(p.questions) || 0), 0);
 
     papers = buildPapers(DATA.papers);
     users = buildUsers();

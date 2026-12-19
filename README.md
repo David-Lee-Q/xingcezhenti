@@ -36,23 +36,24 @@
 ## 特性
 
 - **按章节刷题**：政治理论、常识判断、言语理解、数量关系、判断推理、资料分析六大模块，题目带答案与官方解析。
+- **真实账号与云端同步**：注册 / 登录走后端接口，口令服务端哈希存储；登录后学习记录自动备份到云端，多端登录按时间合并恢复。
 - **小津虚拟老师**：基于 RIA++ 蒸馏方法的答疑人格，常驻页面右下角，围绕当前章节给方法而不是只给答案。
 - **学习数据可复盘**：累计答题、总正确率、连续学习天数、累计用时、模块掌握度一目了然。
 - **计划与提醒**：每日目标（20 / 40 / 60 题）、提醒时间、今日任务清单。
 - **iOS 液态玻璃质感**：半透明层叠、背景模糊、高光描边，桌面与移动端自适应。
 - **首用引导**：首次进入的 6 步聚光灯引导，含“继续上次练习、模块入口、今日安排、小津、数据中心、学习计划”。
 - **个人中心与头像**：点顶栏头像进入个人中心，支持三种换头像方式——内置 50 个矢量动物头像（自托管 Twemoji SVG）、昵称首字、自定义上传（自动居中裁切并压缩为 256×256，仅保存在本机）。
-- **运营中台**：与前端功能一一对应的内容与用户运营后台，含真实题库统计与导出。
+- **运营中台**：与前端功能一一对应的内容与用户运营后台，含真实题库统计与导出，支持 Markdown / TXT / JSON / CSV 上传新增试卷。
 
 ## 在线体验
 
 | 入口 | 地址 | 说明 |
 | --- | --- | --- |
 | 自习室 | https://37qlyf15q1tgshci5i8.traesite.cn | 刷题、答疑、统计、计划 |
-| 登录 / 注册 | https://37qlyf15q1tgshci5i8.traesite.cn/login | 手机号注册，本地模拟接口 |
+| 登录 / 注册 | https://37qlyf15q1tgshci5i8.traesite.cn/login | 手机号注册，走同源 `/api` 接口 |
 | 运营中台 | https://37qlyf15q1tgshci5i8.traesite.cn/admin | 需内部运营账号登录 |
 
-> 登录页与运营中台为静态站点内的独立入口；账号数据保存在浏览器 localStorage，不涉及服务端数据库。
+> 登录页与运营中台为站点内的独立入口；账号由 `server.mjs` 接口创建并存储在服务端，浏览器 localStorage 只保留登录态与本地缓存。
 >
 > 代码仓中的运营端默认使用 **mock 演示账号**：`demo / zhijin-demo`。线上内部账号由部署环境的 `admin/credentials.local.js` 注入，该文件已加入 `.gitignore`，不会提交到代码仓。
 
@@ -63,14 +64,15 @@
 | 刷题主站 | 原生 JavaScript 构建产物（`assets/index-*.js`，Vite 打包） |
 | 组件层 | 原生 HTML / CSS / JavaScript，无框架、无第三方运行时依赖 |
 | 图表 | 手写 SVG（折线、面积、迷你趋势、练习量柱状） |
-| 登录页 | HTML + CSS（磨砂玻璃、背景轮播、Ken Burns）+ Web Crypto 口令哈希 |
-| 数据持久化 | localStorage |
-| 部署 | 静态 function-web：Node 20 + `server.mjs` + `static-routes.json` |
+| 登录页 | HTML + CSS（磨砂玻璃、背景轮播、Ken Burns），表单校验与接口调用 |
+| 数据持久化 | 浏览器 localStorage（本地缓存）+ 服务端 JSON 存储（账号、学习记录、上传试卷） |
+| 服务端 | Node 20 原生 HTTP（`server.mjs`），`node:crypto` scrypt 口令哈希与会话令牌 |
+| 部署 | function-web：`server.mjs` + `static-routes.json` + 静态资源目录 |
 | 头像素材 | Twemoji SVG，自托管 50 个文件（CC-BY 4.0） |
 
 ## 快速开始
 
-项目是纯静态站点，不需要安装依赖即可预览页面。
+页面本身是静态资源；账号注册、云端同步与题库上传依赖同源的 `server.mjs` 接口。
 
 ### 预览登录页
 
@@ -129,6 +131,21 @@ package/
 
 `/assets/`、`/data/`、`/shots/` 作为静态目录由网关直接提供服务，因此页面内统一使用绝对路径引用资源。
 
+账号与题库接口的运行参数通过部署环境注入，不写进仓库：
+
+```json
+{
+  "runtime": {
+    "environment": {
+      "PORT": "8000",
+      "DATA_DIR": "/tmp/zhijin-data",
+      "OPS_USER": "<运营账号>",
+      "OPS_PASS": "<运营密码>"
+    }
+  }
+}
+```
+
 ## 功能模块
 
 ### 刷题主站
@@ -161,7 +178,8 @@ package/
 
 ### 账号与个人中心
 
-- 手机号注册 / 登录，口令本地哈希存储
+- 手机号注册 / 登录，走后端接口，口令由服务端 scrypt 加盐哈希存储
+- 登录后学习记录自动备份：`GET/PUT /api/state`，多端登录按答题 `updatedAt` 合并、收藏取并集
 - 顶栏头像下拉：个人中心、学习计划、数据中心、退出登录
 - 个人中心内可编辑昵称与单位、查看学习档案
 - 点头像展开「内置头像 / 昵称首字 / 上传图片」三种方式，选择即生效并持久化
@@ -173,12 +191,18 @@ package/
 - 完成标记写入 `zhijin-tour-home`，仅首次出现
 - 目标不可见时自动跳过该步，滚动与窗口变化实时跟随
 
+### 云端同步
+
+- 登录令牌保存在 `zhijin.auth.token`，`sync.js` 在页面加载、切回前台、网络恢复时拉取云端记录
+- 合并规则：答题记录按 `updatedAt` 取新，收藏取并集，任务与目标优先本地非空值
+- 本地写入后 800ms 防抖上传，15 秒兜底检查一次；离线时静默失败，恢复网络后自动补传
+
 ### 登录 / 注册页
 
 - 磨砂玻璃卡片 + 6 张行业实景背景轮播（8 秒切换，Ken Burns 缓慢缩放）
 - 登录 / 注册切换、字段校验、错误提示、加载态
 - 已登录状态卡片，直接进入自习室
-- `login/api.js` 内置接口契约：`POST /auth/login`、`POST /auth/register`、`POST /auth/logout`、`GET /auth/me`、`POST /auth/forgot-password`；`apiBase` 留空时自动降级为本地模拟
+- `login/api.js` 内置接口契约：`POST /api/auth/login`、`POST /api/auth/register`、`POST /api/auth/logout`、`GET /api/auth/me`、`POST /api/auth/forgot-password`；`apiBase` 默认 `/api`，指向同源服务端
 
 ## 运营中台
 
@@ -187,7 +211,7 @@ package/
 | 模块 | 能力 |
 | --- | --- |
 | 数据概览 | 题库总量、今日答题、今日活跃、平均正确率；7 / 14 / 30 天答题趋势；模块正确率；热门试卷；实时动态 |
-| 题库管理 | 437 份分模块试卷；按模块、地区、年份、类型筛选与搜索；分页；行内上下架；试卷抽屉展示知识点分布与近 7 天练习量 |
+| 题库管理 | 437 份分模块试卷；按模块、地区、年份、类型筛选与搜索；分页；行内上下架；试卷抽屉展示知识点分布与近 7 天练习量；新增上传支持 Markdown / TXT / JSON / CSV（文件或粘贴），导入前可预览 |
 | 用户管理 | 用户列表与身份筛选；累计答题、正确率、连续天数；学习档案抽屉（模块掌握、每日目标、收藏数） |
 | 学习计划 | 每日目标三档、提醒时间、任务模板开关，保存后写入本地配置 |
 | 小津答疑 | 会话列表与对话详情；运营回复、标记精选、加入知识库 |
@@ -219,6 +243,8 @@ package/
 ├── login/                       # 登录 / 注册页源码
 ├── account/                     # 顶栏头像、个人中心、50 个动物头像
 ├── tour/                        # 6 步首用引导
+├── sync/                        # 学习记录云端同步脚本
+├── server/server.mjs            # 账号、同步、题库上传接口（Node 原生 HTTP）
 ├── admin/                       # 运营中台（页面、样式、脚本、题库快照）
 ├── docs/screenshots/            # 运行截图
 ├── scripts/build-full-data.mjs  # 题库数据构建脚本
@@ -235,33 +261,53 @@ package/
 
 | Key | 用途 |
 | --- | --- |
-| `zhijin-study-v1` | 答题记录、收藏、学习计划、每日目标、提醒 |
-| `zhijin.auth.users` | 本地注册账号（口令哈希） |
-| `zhijin.auth.user` / `zhijin.auth.token` | 当前登录用户与令牌 |
+| `zhijin-study-v1` | 答题记录、收藏、学习计划、每日目标、提醒（同时同步云端） |
+| `zhijin.auth.user` / `zhijin.auth.token` | 当前登录用户与服务端会话令牌 |
+| `zhijin.sync.at` | 最近一次云端同步时间戳 |
 | `zhijin.avatar` | 当前头像类型（动物 ID / `custom`） |
 | `zhijin.avatar.custom` | 自定义上传头像的压缩图片（DataURL） |
 | `zhijin-tour-home` | 首用引导完成标记 |
 | `zhijin.ops.session` | 运营中台登录会话（7 天） |
 | `zhijin.ops.papers` | 运营端试卷上下架状态 |
+| `zhijin.ops.uploads` | 无接口环境下的上传试卷本地兜底 |
 | `zhijin.ops.plan` / `zhijin.ops.config` | 运营端计划模板与运营配置 |
 
 表单与接口配置见 `login/api.js` 的 `CONFIG`：
 
 ```js
 var CONFIG = {
-  // 留空 = 本地模拟；填写后走真实接口
-  apiBase: '',
-  timeout: 12000,
+  apiBase: '/api',   // 同源接口；留空则退回本地模拟
+  timeout: 15000,
   keys: { /* localStorage 键名 */ }
 };
 ```
 
+服务端环境变量：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `PORT` | `8000` | 监听端口 |
+| `DATA_DIR` | 系统临时目录下 `zhijin-data` | 账号 / 记录 / 试卷 JSON 存储目录，需可写 |
+| `OPS_USER` / `OPS_PASS` | `demo` / `zhijin-demo` | 题库上传接口的运营校验账号，线上通过部署配置注入 |
+
+接口一览：
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/auth/register` | 手机号注册，返回令牌与用户 |
+| POST | `/api/auth/login` | 手机号 / 邮箱登录 |
+| POST | `/api/auth/logout` | 注销当前令牌 |
+| GET | `/api/auth/me` | 读取当前用户 |
+| GET / PUT | `/api/state` | 拉取 / 覆盖云端学习记录 |
+| GET | `/api/papers` | 读取运营端上传的试卷 |
+| POST | `/api/papers` | 上传试卷（需 `x-ops-user` / `x-ops-pass`） |
+
 ## 安全说明
 
-- 登录口令在浏览器内以 SHA-256 摘要保存，仅用于本地模拟；正式环境必须由服务端使用 scrypt / bcrypt / argon2 存储。
-- 运营中台账号校验在前端完成，只作为演示环境的访问门；生产环境需接入服务端鉴权与角色权限。
-- 仓库不包含数据库凭据、Token 或密钥文件；示例配置中的 `apiBase` 默认为空。
-- 运营中台的线上账号保存在未入库的 `admin/credentials.local.js`，代码仓仅保留 mock 演示账号（`demo / zhijin-demo`），演示账号不可用于线上环境。
+- 登录口令使用 `node:crypto` 的 scrypt 加盐哈希后存储，登录颁发 24 字节随机令牌，有效期 30 天，服务端按用户隔离数据。
+- 运营中台登录门在前端完成，仅作演示环境访问控制；题库上传接口在服务端校验 `x-ops-user` / `x-ops-pass`，账号通过部署环境变量注入，不进入仓库。
+- 仓库不包含真实账号密码、数据库凭据或密钥文件；线上运营账号保存在未入库的 `admin/credentials.local.js`，代码仓仅保留 mock 演示账号（`demo / zhijin-demo`）。
+- 当前存储边界：账号、学习记录与上传试卷以 JSON 文件存放在运行实例的 `DATA_DIR`（默认系统临时目录），并做进程内缓存。**重新部署、实例重启或多实例分流时数据不会自动共享**，因此适合演示与小流量场景；正式环境需替换为数据库（如 PostgreSQL / Redis）和对象存储，并在服务端实现运营端鉴权与角色权限。
 
 ## 数据来源
 

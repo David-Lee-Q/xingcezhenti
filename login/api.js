@@ -8,9 +8,9 @@
   'use strict';
 
   var CONFIG = {
-    // 例：'https://api.example.com'；留空 = 本地模拟
-    apiBase: '',
-    timeout: 12000,
+    // 留空 = 本地模拟；部署时使用同源接口
+    apiBase: '/api',
+    timeout: 15000,
     keys: {
       users: 'zhijin.auth.users',
       token: 'zhijin.auth.token',
@@ -216,6 +216,10 @@
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
           if (!res.ok) throw ApiError(data.error || defaultMessage(res.status), res.status);
+          if (data && data.token && data.user) {
+            storage(CONFIG.keys.token, data.token);
+            storage(CONFIG.keys.user, JSON.stringify(data.user));
+          }
           return data;
         });
       })
