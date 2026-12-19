@@ -19,7 +19,7 @@
 
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, createReadStream } from 'node:fs';
 import { createHash, createCipheriv, createDecipheriv, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import path from 'node:path';
@@ -390,6 +390,19 @@ async function handleApi(req, res, pathname) {
   return sendJson(res, 404, { error: '接口不存在' });
 }
 
+/** 图片包：部署时把 90-图片 打成单文件，运行期按索引切片返回 */
+let IMAGES = null;
+async function loadImages() {
+  try {
+    const idx = JSON.parse(await readFile(path.join(WEB, 'images.index.json'), 'utf8'));
+    const pak = path.join(WEB, 'images.pak');
+    await stat(pak);
+    IMAGES = { pak, files: idx.files || {} };
+  } catch {
+    IMAGES = null;
+  }
+}
+
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   try {
@@ -404,6 +417,20 @@ const server = createServer(async (req, res) => {
     }
 
     const decoded = decodeURIComponent(pathname);
+
+    if (IMAGES && decoded.startsWith('/images/')) {
+      const meta = IMAGES.files[decoded.slice('/images/'.length)];
+      if (meta) {
+        res.writeHead(200, {
+          'Content-Type': meta.t,
+          'Content-Length': meta.n,
+          'Cache-Control': 'public, max-age=86400'
+        });
+        createReadStream(IMAGES.pak, { start: meta.o, end: meta.o + meta.n - 1 }).pipe(res);
+        return;
+      }
+    }
+
     for (const [prefix, dir] of DIRS) {
       if (decoded.startsWith(prefix)) {
         const rel = decoded.slice(prefix.length).replace(/\.\./g, '');
@@ -421,4 +448,5 @@ const server = createServer(async (req, res) => {
   }
 });
 
+await loadImages();
 server.listen(PORT, () => console.log(`知津服务端已启动：http://127.0.0.1:${PORT}`));

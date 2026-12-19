@@ -4,8 +4,7 @@
     "directories": [
       "/assets/",
       "/data/",
-      "/shots/",
-      "/images/"
+      "/shots/"
     ]
   },
   "build": {
