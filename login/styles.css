@@ -416,24 +416,6 @@ body {
 }
 
 .link:hover { text-decoration: underline; }
-.link.center { justify-self: center; margin-top: 6px; }
-
-#success-back {
-  margin-top: 10px;
-  padding: 9px 20px;
-  border: 1px solid rgba(11, 18, 32, 0.16);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--muted);
-  font-size: 13px;
-  transition: border-color 0.16s ease, color 0.16s ease;
-}
-
-#success-back:hover {
-  border-color: rgba(217, 45, 32, 0.55);
-  color: var(--danger);
-  text-decoration: none;
-}
 
 .link-inline {
   color: var(--brand);
