@@ -31,7 +31,7 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 // 静态根目录：优先同目录，其次 ./html（部署产物），最后上级目录（server/ 子目录形态）
 const WEB = [HERE, path.join(HERE, 'html'), path.resolve(HERE, '..')]
   .find((dir) => existsSync(path.join(dir, 'index.html'))) || HERE;
-const DATA_DIR = process.env.DATA_DIR || '/tmp/zhijin-data';
+const DATA_DIR = process.env.DATA_DIR || path.join(WEB, '.data');
 const STORE_URL = process.env.STORE_URL || '';
 const STORE_SECRET = process.env.STORE_SECRET || '';
 const OPS_USER = process.env.OPS_USER || '';

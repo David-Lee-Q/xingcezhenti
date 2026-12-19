@@ -1,7 +1,12 @@
 {
   "schema_version": 1,
   "static_routes": {
-    "directories": ["/assets/", "/data/", "/shots/", "/images/"]
+    "directories": [
+      "/assets/",
+      "/data/",
+      "/shots/",
+      "/images/"
+    ]
   },
   "build": {
     "runtime_key": "nodejs20",
@@ -18,7 +23,7 @@
       "PORT": "8000",
       "OPS_USER": "运营账号（手机号）",
       "OPS_PASS": "运营密码",
-      "DATA_DIR": "/tmp/zhijin-data",
+      "DATA_DIR": ".data",
       "STORE_URL": "MantleDB 存储地址",
       "STORE_SECRET": "整份加密用的密钥字符串"
     }

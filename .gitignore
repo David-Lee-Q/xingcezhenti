@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.data/
 .DS_Store
 
 # 本地密钥与运营账号，不提交
