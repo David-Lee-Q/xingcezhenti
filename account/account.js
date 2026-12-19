@@ -5,6 +5,37 @@
   var AUTH_TOKEN_KEY = 'zhijin.auth.token';
   var AUTH_USERS_KEY = 'zhijin.auth.users';
   var STUDY_KEY = 'zhijin-study-v1';
+  var AVATAR_KEY = 'zhijin.avatar';
+  var AVATAR_BASE = '/assets/avatars/';
+
+  var PALETTE = [
+    ['#dbeafe', '#93c5fd'],
+    ['#e0e7ff', '#a5b4fc'],
+    ['#ede9fe', '#c4b5fd'],
+    ['#fce7f3', '#f9a8d4'],
+    ['#ffe4e6', '#fda4af'],
+    ['#fef3c7', '#fcd34d'],
+    ['#ffedd5', '#fdba74'],
+    ['#ccfbf1', '#5eead4'],
+    ['#ecfccb', '#bef264'],
+    ['#cffafe', '#67e8f9']
+  ];
+
+  var ANIMALS = [
+    ['dog', '🐶', '小狗'], ['cat', '🐱', '小猫'], ['mouse', '🐭', '小老鼠'], ['hamster', '🐹', '仓鼠'],
+    ['rabbit', '🐰', '兔子'], ['fox', '🦊', '狐狸'], ['bear', '🐻', '小熊'], ['panda', '🐼', '熊猫'],
+    ['koala', '🐨', '考拉'], ['tiger', '🐯', '老虎'], ['lion', '🦁', '狮子'], ['cow', '🐮', '奶牛'],
+    ['pig', '🐷', '小猪'], ['frog', '🐸', '青蛙'], ['monkey', '🐵', '猴子'], ['chick', '🐔', '小鸡'],
+    ['penguin', '🐧', '企鹅'], ['bird', '🐦', '小鸟'], ['duck', '🦆', '小鸭'], ['owl', '🦉', '猫头鹰'],
+    ['bat', '🦇', '蝙蝠'], ['wolf', '🐺', '狼'], ['boar', '🐗', '野猪'], ['horse', '🐴', '小马'],
+    ['unicorn', '🦄', '独角兽'], ['bee', '🐝', '蜜蜂'], ['butterfly', '🦋', '蝴蝶'], ['turtle', '🐢', '乌龟'],
+    ['octopus', '🐙', '章鱼'], ['crab', '🦀', '螃蟹'], ['fish', '🐠', '热带鱼'], ['dolphin', '🐬', '海豚'],
+    ['whale', '🐳', '鲸鱼'], ['shark', '🦈', '鲨鱼'], ['seal', '🦭', '海豹'], ['crocodile', '🐊', '鳄鱼'],
+    ['leopard', '🐆', '豹子'], ['zebra', '🦓', '斑马'], ['deer', '🦌', '小鹿'], ['giraffe', '🦒', '长颈鹿'],
+    ['elephant', '🐘', '大象'], ['rhino', '🦏', '犀牛'], ['hippo', '🦛', '河马'], ['camel', '🐪', '骆驼'],
+    ['kangaroo', '🦘', '袋鼠'], ['hedgehog', '🦔', '刺猬'], ['squirrel', '🐿', '松鼠'], ['sloth', '🦥', '树懒'],
+    ['otter', '🦦', '水獭'], ['beaver', '🦫', '河狸']
+  ];
 
   var MODULES = [
     { id: 'politics', name: '政治理论' },
@@ -109,6 +140,49 @@
     return node;
   }
 
+  function animalById(id) {
+    for (var i = 0; i < ANIMALS.length; i++) {
+      if (ANIMALS[i][0] === id) {
+        var pal = PALETTE[i % PALETTE.length];
+        return { id: ANIMALS[i][0], emoji: ANIMALS[i][1], label: ANIMALS[i][2], from: pal[0], to: pal[1] };
+      }
+    }
+    return null;
+  }
+
+  function avatarImg(a) {
+    return '<img class="acct-emoji" src="' + AVATAR_BASE + a.id + '.svg" alt="' + a.label + '" draggable="false" />';
+  }
+
+  function currentAnimal() {
+    var user = currentUser();
+    var id = (user && user.avatar) || localStorage.getItem(AVATAR_KEY);
+    return id ? animalById(id) : null;
+  }
+
+  function setAnimal(id) {
+    if (id) localStorage.setItem(AVATAR_KEY, id);
+    else localStorage.removeItem(AVATAR_KEY);
+
+    var user = currentUser();
+    if (user) {
+      if (id) user.avatar = id;
+      else delete user.avatar;
+      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+      var users = readJSON(AUTH_USERS_KEY, null);
+      if (Array.isArray(users)) {
+        users.forEach(function (item) {
+          if (item && item.id === user.id) {
+            if (id) item.avatar = id;
+            else delete item.avatar;
+          }
+        });
+        localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+      }
+    }
+    paintAvatar();
+  }
+
   var toastTimer = null;
   function toast(text) {
     var old = document.querySelector('.acct-toast');
@@ -143,6 +217,20 @@
   function paintAvatar() {
     var btn = buildAvatar();
     var user = currentUser();
+    var animal = currentAnimal();
+    btn.classList.remove('has-animal');
+    btn.style.background = '';
+
+    if (animal) {
+      btn.classList.add('has-animal');
+      btn.classList.toggle('is-guest', !user);
+      btn.style.background = 'linear-gradient(145deg,' + animal.from + ',' + animal.to + ')';
+      btn.innerHTML = avatarImg(animal) + '<i class="acct-dot"></i>';
+      btn.setAttribute('aria-label', (user ? '账号菜单：' + user.name : '登录或注册') + '，当前头像' + animal.label);
+      btn.title = user ? user.name : animal.label;
+      return;
+    }
+
     if (user) {
       btn.classList.remove('is-guest');
       btn.innerHTML = (user.name || '知').trim().charAt(0) + '<i class="acct-dot"></i>';
@@ -287,18 +375,94 @@
     var modal = el('div', 'acct-modal');
 
     var head = el('div', 'acct-modal-head');
-    head.innerHTML =
-      '<span class="acct-big">' + escapeHtml((user && user.name ? user.name : '知').charAt(0)) + '</span>' +
-      '<div><h2 id="acctProfileTitle">' + escapeHtml(user ? user.name : '未登录') + '</h2>' +
+    var animal = currentAnimal();
+
+    var big = el('button', 'acct-big acct-big-btn');
+    big.type = 'button';
+    big.setAttribute('aria-label', '更换头像');
+    big.setAttribute('aria-expanded', 'false');
+
+    function paintBig() {
+      var now = currentAnimal();
+      big.classList.toggle('has-animal', !!now);
+      big.style.background = now ? 'linear-gradient(145deg,' + now.from + ',' + now.to + ')' : '';
+      big.innerHTML = (now ? avatarImg(now) : escapeHtml((user && user.name ? user.name : '知').charAt(0))) +
+        '<i class="acct-big-edit">换</i>';
+    }
+    paintBig();
+
+    var idBox = el('div', 'acct-head-text');
+    idBox.innerHTML =
+      '<h2 id="acctProfileTitle">' + escapeHtml(user ? user.name : '未登录') + '</h2>' +
       '<p>' + (user
         ? escapeHtml(maskPhone(user.phone)) + (user.organization ? ' · ' + escapeHtml(user.organization) : '')
-        : '登录后可保存资料与练习记录') + '</p></div>';
+        : '登录后可保存资料与练习记录') + '</p>' +
+      '<small class="acct-head-tip">点头像可更换</small>';
+
+    head.appendChild(big);
+    head.appendChild(idBox);
     var closeBtn = el('button', 'acct-close', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>');
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', '关闭个人中心');
     closeBtn.addEventListener('click', closeProfile);
     head.appendChild(closeBtn);
+
+    /* 头像选择 */
+    var picker = el('div', 'acct-picker');
+    picker.hidden = true;
+    var pickHead = el('div', 'acct-picker-head');
+    pickHead.innerHTML = '<span>选择一个动物头像</span>';
+    var resetBtn = el('button', 'acct-link', '用昵称首字');
+    resetBtn.type = 'button';
+    pickHead.appendChild(resetBtn);
+    picker.appendChild(pickHead);
+
+    var grid = el('div', 'acct-picker-grid');
+    var tiles = [];
+    ANIMALS.forEach(function (entry) {
+      var a = animalById(entry[0]);
+      var tile = el('button', 'acct-animal');
+      tile.type = 'button';
+      tile.style.background = 'linear-gradient(145deg,' + a.from + ',' + a.to + ')';
+      tile.innerHTML = avatarImg(a);
+      tile.title = a.label;
+      tile.setAttribute('aria-label', '选择' + a.label + '头像');
+      tile.addEventListener('click', function () {
+        setAnimal(a.id);
+        paintBig();
+        syncTiles();
+        toast('头像已换成' + a.label);
+      });
+      tiles.push({ node: tile, id: a.id });
+      grid.appendChild(tile);
+    });
+    picker.appendChild(grid);
+    picker.appendChild(el('small', 'acct-credit', '头像素材来自 Twemoji · CC-BY 4.0'));
     modal.appendChild(head);
+    modal.appendChild(picker);
+
+    function syncTiles() {      var now = currentAnimal();
+      var activeId = now ? now.id : '';
+      tiles.forEach(function (t) {
+        t.node.setAttribute('aria-pressed', t.id === activeId ? 'true' : 'false');
+      });
+    }
+    syncTiles();
+
+    big.addEventListener('click', function () {
+      picker.hidden = !picker.hidden;
+      big.setAttribute('aria-expanded', picker.hidden ? 'false' : 'true');
+      if (!picker.hidden) {
+        picker.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    });
+
+    resetBtn.addEventListener('click', function () {
+      setAnimal(null);
+      paintBig();
+      syncTiles();
+      toast('已恢复昵称首字头像');
+    });
 
     /* 学习档案 */
     modal.appendChild(el('h3', 'acct-section-title', '学习档案'));
