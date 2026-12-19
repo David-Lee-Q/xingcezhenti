@@ -682,3 +682,22 @@ body {
   }
   .stage-slide { transform: none !important; }
 }
+
+/* ---------------- 运营中台入口 ---------------- */
+.ops-entry {
+  position: fixed; top: 22px; right: 26px; z-index: 6;
+  display: inline-flex; align-items: center;
+  height: 32px; padding: 0 14px; border-radius: 99px;
+  font-size: 12px; letter-spacing: .02em;
+  color: rgba(226, 236, 255, .82);
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .2);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  transition: background .18s ease, color .18s ease;
+}
+.ops-entry:hover { background: rgba(255, 255, 255, .18); color: #fff; }
+
+@media (max-width: 560px) {
+  .ops-entry { top: 14px; right: 14px; height: 28px; padding: 0 11px; font-size: 11px; }
+}
