@@ -1,0 +1,14 @@
+{
+  "name": "zhijin-xingce",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "知津 · 行测自习室：章节刷题、蒸馏答疑、学习评估与计划提醒",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "dev": "node server/server.mjs"
+  }
+}
