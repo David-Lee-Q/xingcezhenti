@@ -135,6 +135,23 @@ body {
 
 .brand-mark svg { width: 24px; height: 24px; }
 
+.brand-mark {
+  overflow: hidden;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.brand-mark img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .brand-mark img { width: 40px; height: 40px; }
+}
+
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-text strong { font-size: 17px; letter-spacing: 0.01em; font-weight: 600; }
 .brand-text em {

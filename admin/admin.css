@@ -58,10 +58,13 @@ a { color: inherit; text-decoration: none; }
 .adm-brand-mark {
   width: 38px; height: 38px; border-radius: 12px;
   display: grid; place-items: center;
+  overflow: hidden;
   background: linear-gradient(145deg, #4e73d9, #113fbd);
   color: #fff; font-weight: 600; font-size: 17px;
   box-shadow: 0 8px 18px -10px rgba(53, 109, 255, .95), inset 0 1px 0 rgba(255, 255, 255, .35);
 }
+
+.adm-brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .adm-brand-text { display: grid; gap: 2px; min-width: 0; }
 .adm-brand-text strong { font-size: 13.5px; font-weight: 600; letter-spacing: .01em; color: #fff; }
 .adm-brand-text em { font-style: normal; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(196, 210, 238, .6); }
