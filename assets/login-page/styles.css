@@ -599,9 +599,14 @@ body {
 @media (min-width: 1024px) {
   .shell {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(32px, 5vw, 72px);
+    gap: clamp(40px, 6vw, 96px);
+    /* 宽屏两侧留白：文字不再贴着视口边缘 */
+    padding-inline: clamp(64px, 8vw, 148px);
   }
-  .intro { justify-self: start; }
+  .intro {
+    justify-self: start;
+    padding-left: clamp(0px, 1.5vw, 24px);
+  }
 }
 
 @media (max-width: 1023px) {
