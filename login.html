@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>登录 · 知津自习室</title>
+<meta name="description" content="登录知津·行测自习室，继续你的章节刷题、RIA++ 答疑与学习评估。" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
+<link rel="preload" as="image" href="/assets/login-page/bg-1.jpg" />
+<link rel="stylesheet" href="/assets/login-page/styles.css?v=20261219" />
+</head>
+<body>
+  <!-- 背景层：6 张同主题实景图 + 遮罩 + 品牌光 -->
+  <div class="stage" aria-hidden="true">
+    <div class="stage-slides" id="stageSlides">
+      <figure class="stage-slide is-active" style="background-image:url('/assets/login-page/bg-1.jpg')"></figure>
+      <figure class="stage-slide" style="background-image:url('/assets/login-page/bg-2.jpg')"></figure>
+      <figure class="stage-slide" style="background-image:url('/assets/login-page/bg-3.jpg')"></figure>
+      <figure class="stage-slide" style="background-image:url('/assets/login-page/bg-4.jpg')"></figure>
+      <figure class="stage-slide" style="background-image:url('/assets/login-page/bg-5.jpg')"></figure>
+      <figure class="stage-slide" style="background-image:url('/assets/login-page/bg-6.jpg')"></figure>
+    </div>
+    <div class="stage-veil"></div>
+    <div class="stage-glow"></div>
+    <div class="stage-grain"></div>
+  </div>
+
+  <main class="shell">
+    <!-- 品牌介绍：桌面显示，移动端仅保留紧凑头部 -->
+    <section class="intro">
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="/assets/login-page/logo-256.png" alt="" />
+        </span>
+        <span class="brand-text">
+          <strong>知津自习室</strong>
+          <em>ZHIJIN STUDIO</em>
+        </span>
+        <span class="brand-tag">学习科研</span>
+      </header>
+
+      <h1 class="intro-title">把行测复习<br />收进一个安静的页面</h1>
+      <p class="intro-sub">按章节刷真题，答完立刻拿到 RIA++ 拆解；正确率、薄弱模块和今天的任务，都在同一处。</p>
+
+      <ul class="values">
+        <li><span class="dot" aria-hidden="true"></span>六大模块 8418 道真题，按考点直接开刷</li>
+        <li><span class="dot" aria-hidden="true"></span>官方解析蒸馏成五层推理，讲清为什么</li>
+        <li><span class="dot" aria-hidden="true"></span>真实作答数据驱动评估与每日任务</li>
+      </ul>
+
+      <dl class="metrics">
+        <div><dt>8418</dt><dd>道真题</dd></div>
+        <div><dt>6</dt><dd>大模块</dd></div>
+        <div><dt>5</dt><dd>层解构</dd></div>
+      </dl>
+    </section>
+
+    <!-- 认证卡片 -->
+    <section class="auth">
+      <div class="card" id="card">
+        <div class="tabs" role="tablist" aria-label="登录或注册">
+          <button class="tab is-active" id="tab-login" role="tab" aria-selected="true" aria-controls="panel-login" data-tab="login">登录</button>
+          <button class="tab" id="tab-register" role="tab" aria-selected="false" aria-controls="panel-register" data-tab="register">注册</button>
+          <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
+        </div>
+
+        <!-- 登录 -->
+        <form class="panel is-active" id="panel-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+          <div class="field">
+            <label for="login-identifier">手机号或邮箱</label>
+            <input id="login-identifier" name="identifier" type="text" autocomplete="username"
+                   placeholder="手机号或邮箱" inputmode="text" aria-describedby="login-identifier-err" />
+            <p class="field-error" id="login-identifier-err" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="login-password">密码</label>
+            <div class="secret">
+              <input id="login-password" name="password" type="password" autocomplete="current-password"
+                     placeholder="请输入密码" aria-describedby="login-password-err" />
+              <button type="button" class="reveal" data-target="login-password" aria-label="显示密码" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>
+              </button>
+            </div>
+            <p class="field-error" id="login-password-err" aria-live="polite"></p>
+          </div>
+
+          <div class="row-between">
+            <label class="check">
+              <input type="checkbox" id="login-remember" checked />
+              <span>记住我</span>
+            </label>
+            <button type="button" class="link" id="forgot-link">忘记密码？</button>
+          </div>
+
+          <p class="alert" id="login-alert" role="alert" aria-live="polite" hidden></p>
+
+          <button class="submit" type="submit" id="login-submit">
+            <span class="submit-label">进入自习室</span>
+          </button>
+        </form>
+
+        <!-- 注册 -->
+        <form class="panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" novalidate hidden>
+          <div class="field">
+            <label for="reg-name">姓名</label>
+            <input id="reg-name" name="name" type="text" autocomplete="name" placeholder="请输入姓名" maxlength="30" aria-describedby="reg-name-err" />
+            <p class="field-error" id="reg-name-err" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="reg-phone">手机号</label>
+            <input id="reg-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel"
+                   placeholder="11 位手机号" maxlength="11" aria-describedby="reg-phone-err" />
+            <p class="field-error" id="reg-phone-err" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="reg-password">密码</label>
+            <div class="secret">
+              <input id="reg-password" name="password" type="password" autocomplete="new-password"
+                     placeholder="至少 6 位" aria-describedby="reg-password-err" />
+              <button type="button" class="reveal" data-target="reg-password" aria-label="显示密码" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>
+              </button>
+            </div>
+            <p class="field-error" id="reg-password-err" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="reg-confirm">确认密码</label>
+            <div class="secret">
+              <input id="reg-confirm" name="confirm" type="password" autocomplete="new-password"
+                     placeholder="再次输入密码" aria-describedby="reg-confirm-err" />
+              <button type="button" class="reveal" data-target="reg-confirm" aria-label="显示密码" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>
+              </button>
+            </div>
+            <p class="field-error" id="reg-confirm-err" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="reg-org">组织 / 院系 <span class="optional">选填</span></label>
+            <input id="reg-org" name="organization" type="text" autocomplete="organization" placeholder="如：农业管理 2024 级" maxlength="40" />
+            <p class="field-error" id="reg-org-err" aria-live="polite"></p>
+          </div>
+
+          <label class="check check-agreement">
+            <input type="checkbox" id="reg-agreement" aria-describedby="reg-agreement-err" />
+            <span>我已阅读并同意<a href="#" class="link-inline" id="terms-link">服务协议</a>与<a href="#" class="link-inline" id="privacy-link">隐私政策</a></span>
+          </label>
+          <p class="field-error" id="reg-agreement-err" aria-live="polite"></p>
+
+          <p class="alert" id="register-alert" role="alert" aria-live="polite" hidden></p>
+
+          <button class="submit" type="submit" id="register-submit">
+            <span class="submit-label">创建账号</span>
+          </button>
+        </form>
+
+        <!-- 成功态 -->
+        <div class="panel success" id="panel-success" hidden>
+          <div class="success-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none"><path d="M13 25.5l7.5 7.5L35 17" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 id="success-title">登录成功</h2>
+          <p id="success-desc">正在为你准备自习室…</p>
+          <a class="submit submit-link" id="success-enter" href="https://37qlyf15q1tgshci5i8.traesite.cn" target="_blank" rel="noopener">
+            <span class="submit-label">进入自习室</span>
+          </a>
+        </div>
+      </div>
+
+      <p class="legal">登录即表示同意知津自习室的服务条款。账号数据仅用于同步你的练习记录。</p>
+    </section>
+  </main>
+
+  <a class="ops-entry" href="/admin">运营中台</a>
+
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
+  <script src="/assets/login-page/api.js"></script>
+  <script src="/assets/login-page/app.js"></script>
+</body>
+</html>

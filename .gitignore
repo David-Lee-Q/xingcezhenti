@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+
+# 本地密钥与运营账号，不提交
+execution-config.json
+assets/admin/credentials.local.js

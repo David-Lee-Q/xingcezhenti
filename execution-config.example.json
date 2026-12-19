@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "static_routes": {
+    "directories": ["/assets/", "/data/", "/shots/", "/images/"]
+  },
+  "build": {
+    "runtime_key": "nodejs20",
+    "build_script": "build.sh",
+    "output_dir": "dist",
+    "environment": {},
+    "timeout_seconds": 3600
+  },
+  "runtime": {
+    "runtime_key": "nodejs20",
+    "start_script": "run.sh",
+    "port": 8000,
+    "environment": {
+      "PORT": "8000",
+      "OPS_USER": "运营账号（手机号）",
+      "OPS_PASS": "运营密码",
+      "DATA_DIR": "/tmp/zhijin-data",
+      "STORE_URL": "MantleDB 存储地址",
+      "STORE_SECRET": "整份加密用的密钥字符串"
+    }
+  }
+}
