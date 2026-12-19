@@ -293,7 +293,7 @@
       '<p>' + (user
         ? escapeHtml(maskPhone(user.phone)) + (user.organization ? ' · ' + escapeHtml(user.organization) : '')
         : '登录后可保存资料与练习记录') + '</p></div>';
-    var closeBtn = el('button', 'acct-close', '✕');
+    var closeBtn = el('button', 'acct-close', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>');
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', '关闭个人中心');
     closeBtn.addEventListener('click', closeProfile);
