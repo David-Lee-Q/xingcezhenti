@@ -1,0 +1,178 @@
+{
+  "generatedAt": "2026-12-19T00:25:50.206Z",
+  "total": 8418,
+  "modules": [
+    {
+      "id": "politics",
+      "name": "政治理论",
+      "dir": "01-政治理论",
+      "total": 1011,
+      "paperCount": 72,
+      "file": "questions-politics.json",
+      "chapters": [
+        {
+          "name": "新思想",
+          "count": 666
+        },
+        {
+          "name": "时事政治",
+          "count": 241
+        },
+        {
+          "name": "马克思主义",
+          "count": 78
+        },
+        {
+          "name": "毛中特",
+          "count": 26
+        }
+      ],
+      "years": [
+        2026,
+        2025
+      ]
+    },
+    {
+      "id": "common",
+      "name": "常识判断",
+      "dir": "02-常识判断",
+      "total": 882,
+      "paperCount": 72,
+      "file": "questions-common.json",
+      "chapters": [
+        {
+          "name": "人文常识",
+          "count": 449
+        },
+        {
+          "name": "科技常识",
+          "count": 209
+        },
+        {
+          "name": "法律常识",
+          "count": 126
+        },
+        {
+          "name": "地理国情",
+          "count": 62
+        },
+        {
+          "name": "经济常识",
+          "count": 36
+        }
+      ],
+      "years": [
+        2026,
+        2025
+      ]
+    },
+    {
+      "id": "verbal",
+      "name": "言语理解与表达",
+      "dir": "03-言语理解与表达",
+      "total": 2032,
+      "paperCount": 72,
+      "file": "questions-verbal.json",
+      "chapters": [
+        {
+          "name": "片段阅读",
+          "count": 955
+        },
+        {
+          "name": "逻辑填空",
+          "count": 815
+        },
+        {
+          "name": "语句表达",
+          "count": 262
+        }
+      ],
+      "years": [
+        2026,
+        2025
+      ]
+    },
+    {
+      "id": "math",
+      "name": "数量关系",
+      "dir": "04-数量关系",
+      "total": 951,
+      "paperCount": 72,
+      "file": "questions-math.json",
+      "chapters": [
+        {
+          "name": "数学运算",
+          "count": 951
+        }
+      ],
+      "years": [
+        2026,
+        2025
+      ]
+    },
+    {
+      "id": "logic",
+      "name": "判断推理",
+      "dir": "05-判断推理",
+      "total": 2311,
+      "paperCount": 72,
+      "file": "questions-logic.json",
+      "chapters": [
+        {
+          "name": "逻辑判断",
+          "count": 651
+        },
+        {
+          "name": "类比推理",
+          "count": 582
+        },
+        {
+          "name": "定义判断",
+          "count": 581
+        },
+        {
+          "name": "图形推理",
+          "count": 497
+        }
+      ],
+      "years": [
+        2026,
+        2025
+      ]
+    },
+    {
+      "id": "data",
+      "name": "资料分析",
+      "dir": "06-资料分析",
+      "total": 1231,
+      "paperCount": 71,
+      "file": "questions-data.json",
+      "chapters": [
+        {
+          "name": "综合",
+          "count": 553
+        },
+        {
+          "name": "增长",
+          "count": 394
+        },
+        {
+          "name": "比重",
+          "count": 195
+        },
+        {
+          "name": "平均数",
+          "count": 85
+        },
+        {
+          "name": "倍数",
+          "count": 4
+        }
+      ],
+      "years": [
+        2026,
+        2025
+      ]
+    }
+  ]
+}
