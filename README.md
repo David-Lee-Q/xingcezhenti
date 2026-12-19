@@ -53,6 +53,8 @@
 | 运营中台 | https://37qlyf15q1tgshci5i8.traesite.cn/admin | 需内部运营账号登录 |
 
 > 登录页与运营中台为静态站点内的独立入口；账号数据保存在浏览器 localStorage，不涉及服务端数据库。
+>
+> 代码仓中的运营端默认使用 **mock 演示账号**：`demo / zhijin-demo`。线上内部账号由部署环境的 `admin/credentials.local.js` 注入，该文件已加入 `.gitignore`，不会提交到代码仓。
 
 ## 技术栈
 
@@ -259,7 +261,7 @@ var CONFIG = {
 - 登录口令在浏览器内以 SHA-256 摘要保存，仅用于本地模拟；正式环境必须由服务端使用 scrypt / bcrypt / argon2 存储。
 - 运营中台账号校验在前端完成，只作为演示环境的访问门；生产环境需接入服务端鉴权与角色权限。
 - 仓库不包含数据库凭据、Token 或密钥文件；示例配置中的 `apiBase` 默认为空。
-- 运营中台登录密码未在文档中公开，由维护者单独分配。
+- 运营中台的线上账号保存在未入库的 `admin/credentials.local.js`，代码仓仅保留 mock 演示账号（`demo / zhijin-demo`），演示账号不可用于线上环境。
 
 ## 数据来源
 

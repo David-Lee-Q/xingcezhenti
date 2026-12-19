@@ -1,0 +1,9 @@
+# 线上运营账号配置（含账号密码，禁止提交）
+admin/credentials.local.js
+
+# 运行时与本地产物
+.uploads/
+node_modules/
+.DS_Store
+dist/
+*.log

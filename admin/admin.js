@@ -6,8 +6,10 @@
   const CONFIG_KEY = 'zhijin.ops.config';
   const SESSION_KEY = 'zhijin.ops.session';
 
-  const OPS_USER = '15854240615';
-  const OPS_PASS = 'Hui12345';
+  /* 线上账号通过 credentials.local.js 注入（该文件不入库）；仓库默认使用 mock 演示账号 */
+  const AUTH = (typeof window !== 'undefined' && window.ZHIJIN_OPS_AUTH) || { user: 'demo', pass: 'zhijin-demo' };
+  const OPS_USER = AUTH.user;
+  const OPS_PASS = AUTH.pass;
   const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 
   const DATA_URL = '/assets/admin/data.json';
@@ -1314,6 +1316,13 @@
     const form = document.getElementById('admLoginForm');
     const err = document.getElementById('admLoginErr');
     const showErr = (text) => { err.textContent = text; err.hidden = false; };
+
+    if (!(typeof window !== 'undefined' && window.ZHIJIN_OPS_AUTH)) {
+      const foot = document.querySelector('.adm-login-foot');
+      if (foot) {
+        foot.insertAdjacentHTML('beforebegin', '<p class="adm-login-hint">仓库演示账号：demo / zhijin-demo</p>');
+      }
+    }
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
