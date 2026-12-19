@@ -65,7 +65,7 @@
 | 组件层 | 原生 HTML / CSS / JavaScript，无框架、无第三方运行时依赖 |
 | 图表 | 手写 SVG（折线、面积、迷你趋势、练习量柱状） |
 | 登录页 | HTML + CSS（磨砂玻璃、背景轮播、Ken Burns），表单校验与接口调用 |
-| 数据持久化 | 浏览器 localStorage（本地缓存）+ 服务端 JSON 存储（账号、学习记录、上传试卷） |
+| 数据持久化 | 浏览器 localStorage（本地缓存）+ 外部 JSON 存储（账号、学习记录、上传试卷，AES-256-GCM 密文） |
 | 服务端 | Node 20 原生 HTTP（`server.mjs`），`node:crypto` scrypt 口令哈希与会话令牌 |
 | 部署 | function-web：`server.mjs` + `static-routes.json` + 静态资源目录 |
 | 头像素材 | Twemoji SVG，自托管 50 个文件（CC-BY 4.0） |
@@ -288,7 +288,9 @@ var CONFIG = {
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `PORT` | `8000` | 监听端口 |
-| `DATA_DIR` | 系统临时目录下 `zhijin-data` | 账号 / 记录 / 试卷 JSON 存储目录，需可写 |
+| `DATA_DIR` | 系统临时目录下 `zhijin-data` | 未配置外部存储时的本地回退目录，需可写 |
+| `STORE_URL` | 空 | 外部 JSON 存储地址（如 MantleDB 的 `/v2/<namespace>/store`） |
+| `STORE_SECRET` | 空 | 外部存储的加密密钥，用于 AES-256-GCM 加解密整份数据 |
 | `OPS_USER` / `OPS_PASS` | `demo` / `zhijin-demo` | 题库上传接口的运营校验账号，线上通过部署配置注入 |
 
 接口一览：
@@ -301,6 +303,7 @@ var CONFIG = {
 | POST | `/api/auth/password` | 修改密码（校验旧密码，注销其他设备会话） |
 | GET | `/api/auth/me` | 读取当前用户 |
 | GET / PUT | `/api/state` | 拉取 / 覆盖云端学习记录 |
+| GET | `/api/users` | 运营端读取真实注册用户与学习统计（需 `x-ops-user` / `x-ops-pass`） |
 | GET | `/api/papers` | 读取运营端上传的试卷 |
 | POST | `/api/papers` | 上传试卷（需 `x-ops-user` / `x-ops-pass`） |
 
@@ -309,7 +312,8 @@ var CONFIG = {
 - 登录口令使用 `node:crypto` 的 scrypt 加盐哈希后存储，登录颁发 24 字节随机令牌，有效期 30 天，服务端按用户隔离数据。
 - 运营中台登录门在前端完成，仅作演示环境访问控制；题库上传接口在服务端校验 `x-ops-user` / `x-ops-pass`，账号通过部署环境变量注入，不进入仓库。
 - 仓库不包含真实账号密码、数据库凭据或密钥文件；线上运营账号保存在未入库的 `admin/credentials.local.js`，代码仓仅保留 mock 演示账号（`demo / zhijin-demo`）。
-- 当前存储边界：账号、学习记录与上传试卷以 JSON 文件存放在运行实例的 `DATA_DIR`（默认系统临时目录），并做进程内缓存。**重新部署、实例重启或多实例分流时数据不会自动共享**，因此适合演示与小流量场景；正式环境需替换为数据库（如 PostgreSQL / Redis）和对象存储，并在服务端实现运营端鉴权与角色权限。
+- 持久化：账号、学习记录与上传试卷合并为一份文档，写入外部匿名 JSON 存储（MantleDB），整份数据用 `STORE_SECRET` 做 AES-256-GCM 加解密，存储端只能看到密文；未配置 `STORE_URL` 时回退到实例内 `DATA_DIR`，仅用于本地开发。
+- 外部存储的已知边界：免费匿名存储无 SLA，多实例并发写入为“最后写入胜出”，不适合高并发；正式环境应替换为带事务与备份的数据库。
 
 ## 数据来源
 

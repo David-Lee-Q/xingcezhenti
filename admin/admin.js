@@ -146,6 +146,36 @@
     });
   }
 
+  async function loadRealUsers() {
+    try {
+      const res = await fetch('/api/users', {
+        headers: { 'x-ops-user': OPS_USER, 'x-ops-pass': OPS_PASS },
+        cache: 'no-store'
+      });
+      if (!res.ok) return [];
+      const payload = await res.json();
+      return (payload.users || []).map((u, i) => ({
+        id: 'r_' + u.id,
+        name: u.name,
+        phone: u.phone,
+        school: u.organization || '未填写',
+        identity: '真实注册',
+        avatar: ANIMALS[i % ANIMALS.length][0],
+        total: u.total,
+        accuracy: u.accuracy,
+        streak: u.streak,
+        target: u.target,
+        favorites: u.favorites,
+        activeDays: u.studyDays,
+        lastActive: u.lastActiveAt ? Math.max(0, Math.floor((Date.now() - u.lastActiveAt) / 86400000)) : -1,
+        status: '正常',
+        real: true
+      }));
+    } catch (e) {
+      return [];
+    }
+  }
+
   function buildUsers() {
     const rnd = rng(20261219);
     return Array.from({ length: 42 }, (_, i) => {
@@ -597,7 +627,7 @@
                   <td class="adm-num adm-strong">${nf(u.total)}</td>
                   <td class="adm-num">${u.accuracy}%</td>
                   <td class="adm-num">${u.streak} 天</td>
-                  <td class="adm-num">${u.lastActive === 0 ? '今天' : u.lastActive + ' 天前'}</td>
+                  <td class="adm-num">${u.lastActive === 0 ? '今天' : (u.lastActive < 0 ? '未活跃' : u.lastActive + ' 天前')}</td>
                   <td><span class="adm-pill ${u.status === '正常' ? 'is-on' : 'is-warn'}">${u.status}</span></td>
                 </tr>`).join('')}
             </tbody>
@@ -1709,7 +1739,11 @@
     DATA.totals.questions = DATA.papers.reduce((sum, p) => sum + (Number(p.questions) || 0), 0);
 
     papers = buildPapers(DATA.papers);
-    users = buildUsers();
+    const realUsers = await loadRealUsers();
+    const blockedPhones = new Set(realUsers.map((item) => item.phone));
+    blockedPhones.add(OPS_USER);
+    users = realUsers.concat(buildUsers().filter((item) => !blockedPhones.has(item.phone)));
+    users.sort((a, b) => (b.real ? 1 : 0) - (a.real ? 1 : 0) || b.total - a.total);
     conversations = buildConversations();
     hydrate();
 

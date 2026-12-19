@@ -32,7 +32,71 @@ const MAX_BODY = 6 * 1024 * 1024;
 
 const storeCache = new Map();
 
+/* 外部持久化存储（免费匿名 JSON 存储：mantledb.sh），密钥与地址通过环境变量注入 */
+const STORE_URL = process.env.STORE_URL || '';
+const STORE_SECRET = process.env.STORE_SECRET || '';
+const REMOTE = Boolean(STORE_URL && STORE_SECRET);
+let remoteCache = null;
+let remoteAt = 0;
+
+function storeKey() {
+  return crypto.scryptSync(STORE_SECRET, 'zhijin-store-v1', 32);
+}
+
+function encryptDoc(doc) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', storeKey(), iv);
+  const data = Buffer.concat([cipher.update(JSON.stringify(doc), 'utf8'), cipher.final()]);
+  return {
+    v: 1,
+    iv: iv.toString('base64'),
+    tag: cipher.getAuthTag().toString('base64'),
+    data: data.toString('base64')
+  };
+}
+
+function decryptDoc(raw) {
+  if (!raw || !raw.data) return {};
+  const decipher = crypto.createDecipheriv('aes-256-gcm', storeKey(), Buffer.from(raw.iv, 'base64'));
+  decipher.setAuthTag(Buffer.from(raw.tag, 'base64'));
+  const plain = Buffer.concat([decipher.update(Buffer.from(raw.data, 'base64')), decipher.final()]);
+  return JSON.parse(plain.toString('utf8'));
+}
+
+async function readRemote(force) {
+  if (!force && remoteCache && Date.now() - remoteAt < 2000) return remoteCache;
+  const res = await fetch(STORE_URL, { cache: 'no-store' });
+  if (res.status === 404) {
+    remoteCache = {};
+    remoteAt = Date.now();
+    return remoteCache;
+  }
+  if (!res.ok) throw new Error('远程存储读取失败 HTTP ' + res.status);
+  remoteCache = decryptDoc(await res.json());
+  remoteAt = Date.now();
+  return remoteCache;
+}
+
+async function writeRemote(doc) {
+  const res = await fetch(STORE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(encryptDoc(doc))
+  });
+  if (!res.ok) throw new Error('远程存储写入失败 HTTP ' + res.status);
+  remoteCache = doc;
+  remoteAt = Date.now();
+}
+
 async function loadStore(name) {
+  if (REMOTE) {
+    try {
+      const doc = await readRemote(false);
+      return doc[name] ?? null;
+    } catch (error) {
+      return remoteCache ? (remoteCache[name] ?? null) : null;
+    }
+  }
   if (storeCache.has(name)) return storeCache.get(name);
   let value = null;
   try {
@@ -45,6 +109,12 @@ async function loadStore(name) {
 }
 
 async function saveStore(name, value) {
+  if (REMOTE) {
+    const doc = await readRemote(true);
+    doc[name] = value;
+    await writeRemote(doc);
+    return;
+  }
   storeCache.set(name, value);
   await mkdir(DATA_DIR, { recursive: true });
   await writeFile(join(DATA_DIR, name + '.json'), JSON.stringify(value));
@@ -95,6 +165,23 @@ function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 32).toString('hex');
 }
 
+function dayKeyOf(value) {
+  const d = new Date(Number(value));
+  if (isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function streakOf(days) {
+  let streak = 0;
+  const cursor = new Date();
+  if (!days.has(dayKeyOf(cursor.getTime()))) cursor.setDate(cursor.getDate() - 1);
+  while (days.has(dayKeyOf(cursor.getTime()))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
 function publicUser(user) {
   return { id: user.id, name: user.name, phone: user.phone, email: user.email || '', organization: user.organization || '' };
 }
@@ -143,6 +230,16 @@ async function handleApi(req, res, pathname) {
   try {
     if (pathname === '/api/health') {
       return sendJson(res, 200, { ok: true, time: Date.now() });
+    }
+
+    if (pathname === '/api/store-check') {
+      if (!REMOTE) return sendJson(res, 200, { remote: false });
+      try {
+        const res2 = await fetch(STORE_URL, { cache: 'no-store' });
+        return sendJson(res, 200, { remote: true, status: res2.status });
+      } catch (error) {
+        return sendJson(res, 200, { remote: true, error: String((error && error.message) || error) });
+      }
     }
 
     if (pathname === '/api/auth/register' && req.method === 'POST') {
@@ -254,6 +351,49 @@ async function handleApi(req, res, pathname) {
       states[user.id] = { state: body.state || {}, updatedAt: incomingUpdated || Date.now() };
       await saveStore('states', states);
       return sendJson(res, 200, { ok: true, updatedAt: states[user.id].updatedAt });
+    }
+
+    if (pathname === '/api/users' && req.method === 'GET') {
+      if (String(req.headers['x-ops-user'] || '') !== OPS_USER ||
+          String(req.headers['x-ops-pass'] || '') !== OPS_PASS) {
+        throw apiError('运营账号校验失败', 401);
+      }
+      const users = (await loadStore('users')) || [];
+      const states = (await loadStore('states')) || {};
+      const list = users.map((user) => {
+        const record = states[user.id] || {};
+        const state = record.state || {};
+        const answers = state.answers || {};
+        const ids = Object.keys(answers);
+        const days = new Set();
+        let correct = 0;
+        let lastAt = 0;
+        ids.forEach((qid) => {
+          const item = answers[qid] || {};
+          if (item.correct) correct += 1;
+          const ts = Number(item.updatedAt) || 0;
+          if (ts) {
+            lastAt = Math.max(lastAt, ts);
+            const key = dayKeyOf(ts);
+            if (key) days.add(key);
+          }
+        });
+        return {
+          id: user.id,
+          name: user.name,
+          phone: user.phone,
+          organization: user.organization || '',
+          createdAt: user.createdAt || 0,
+          total: ids.length,
+          accuracy: ids.length ? Math.round((correct / ids.length) * 100) : 0,
+          streak: streakOf(days),
+          studyDays: days.size,
+          favorites: Array.isArray(state.favorites) ? state.favorites.length : 0,
+          target: Number(state.dailyTarget) || 40,
+          lastActiveAt: lastAt || Number(record.updatedAt) || 0
+        };
+      }).sort((a, b) => b.createdAt - a.createdAt);
+      return sendJson(res, 200, { users: list, total: list.length });
     }
 
     if (pathname === '/api/papers' && req.method === 'GET') {
