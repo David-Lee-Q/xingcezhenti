@@ -7,7 +7,7 @@
 <meta name="description" content="知津·行测自习室运营中台：题库管理、用户学习档案、小津答疑记录与运营配置。" />
 <link rel="stylesheet" href="/assets/admin/admin.css" />
 </head>
-<body>
+<body class="is-locked">
   <div class="adm-bg" aria-hidden="true"></div>
 
   <aside class="adm-side" id="admSide">
@@ -69,6 +69,7 @@
           <strong>Rui · 运营</strong>
           <em>最高权限 · 演示环境</em>
         </div>
+        <button class="adm-op-exit" id="admLogout" type="button" title="退出登录">退出</button>
       </div>
     </div>
   </aside>
@@ -106,6 +107,33 @@
   <div class="adm-scrim" id="admScrim" hidden></div>
   <div class="adm-drawer" id="admDrawer" hidden></div>
   <div class="adm-toast" id="admToast" hidden></div>
+
+  <section class="adm-login" id="admLogin">
+    <div class="adm-login-card">
+      <div class="adm-login-brand">
+        <span class="adm-brand-mark">知</span>
+        <div>
+          <strong>知津 · 运营中台</strong>
+          <em>ZHijin Studio Ops</em>
+        </div>
+      </div>
+      <h1>登录运营中台</h1>
+      <p class="adm-login-desc">内部账号登录，用于题库、用户与答疑的日常运营。</p>
+      <form id="admLoginForm" novalidate>
+        <label class="adm-login-field">
+          <span>账号</span>
+          <input id="admUser" type="text" inputmode="numeric" autocomplete="username" placeholder="请输入运营账号" />
+        </label>
+        <label class="adm-login-field">
+          <span>密码</span>
+          <input id="admPass" type="password" autocomplete="current-password" placeholder="请输入密码" />
+        </label>
+        <p class="adm-login-err" id="admLoginErr" role="alert" hidden></p>
+        <button class="adm-login-btn" type="submit">进入中台</button>
+      </form>
+      <p class="adm-login-foot">仅限运营团队使用 · <a href="https://37qlyf15q1tgshci5i8.traesite.cn">返回自习室</a></p>
+    </div>
+  </section>
 
   <script src="/assets/admin/admin.js"></script>
 </body>

@@ -4,6 +4,11 @@
   const PAPER_STATE_KEY = 'zhijin.ops.papers';
   const PLAN_KEY = 'zhijin.ops.plan';
   const CONFIG_KEY = 'zhijin.ops.config';
+  const SESSION_KEY = 'zhijin.ops.session';
+
+  const OPS_USER = '15854240615';
+  const OPS_PASS = 'Hui12345';
+  const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 
   const DATA_URL = '/assets/admin/data.json';
   const AVATAR_BASE = '/assets/avatars/';
@@ -1291,9 +1296,57 @@
     window.addEventListener('hashchange', syncFromHash);
   }
 
-  /* ---------------- 启动 ---------------- */
+  /* ---------------- 登录与启动 ---------------- */
 
-  async function init() {
+  function sessionValid() {
+    const session = readStore(SESSION_KEY, null);
+    return !!(session && session.user === OPS_USER && Date.now() - Number(session.at || 0) < SESSION_TTL);
+  }
+
+  function unlock() {
+    document.body.classList.remove('is-locked');
+    const login = document.getElementById('admLogin');
+    if (login) login.hidden = true;
+    boot();
+  }
+
+  function bindLogin() {
+    const form = document.getElementById('admLoginForm');
+    const err = document.getElementById('admLoginErr');
+    const showErr = (text) => { err.textContent = text; err.hidden = false; };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const user = document.getElementById('admUser').value.trim();
+      const pass = document.getElementById('admPass').value;
+      if (!user || !pass) {
+        showErr('请输入账号和密码');
+        return;
+      }
+      if (user === OPS_USER && pass === OPS_PASS) {
+        writeStore(SESSION_KEY, { user, at: Date.now() });
+        err.hidden = true;
+        form.reset();
+        unlock();
+        setTimeout(() => toast('欢迎回来，运营同学'), 320);
+      } else {
+        showErr('账号或密码不正确，请重试');
+        document.getElementById('admPass').value = '';
+        document.getElementById('admPass').focus();
+      }
+    });
+
+    document.getElementById('admLogout').addEventListener('click', () => {
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* 忽略 */ }
+      location.reload();
+    });
+  }
+
+  let booted = false;
+
+  async function boot() {
+    if (booted) return;
+    booted = true;
     try {
       const res = await fetch(DATA_URL, { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1315,5 +1368,6 @@
 
   let DATA = null;
 
-  init();
+  bindLogin();
+  if (sessionValid()) unlock();
 })();
