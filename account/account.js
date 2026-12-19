@@ -267,6 +267,14 @@
     btn.classList.remove('has-photo');
     btn.style.background = '';
 
+    if (!user) {
+      btn.classList.add('is-guest');
+      btn.innerHTML = ICON.user + '<i class="acct-dot"></i>';
+      btn.setAttribute('aria-label', '登录或注册');
+      btn.title = '未登录';
+      return;
+    }
+
     if (custom) {
       btn.classList.add('has-animal', 'has-photo');
       btn.classList.toggle('is-guest', !user);
@@ -365,7 +373,6 @@
       menu.appendChild(el('div', 'acct-sep'));
       menu.appendChild(menuItem(ICON.exit, '退出登录', logout, 'acct-danger'));
     } else {
-      menu.appendChild(menuItem(ICON.user, '个人中心', openProfile));
       menu.appendChild(el('div', 'acct-sep'));
       menu.appendChild(menuItem(ICON.login, '登录 / 注册', function () {
         location.href = '/login';
