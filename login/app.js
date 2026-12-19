@@ -310,21 +310,6 @@
     if (enter) enter.focus();
   }
 
-  /* ---------------- 演示身份 ---------------- */
-
-  var demoBox = $('#demoBox');
-  if (!AuthAPI.config.demoMode) {
-    if (demoBox) demoBox.remove();
-  } else {
-    $('#demo-fill').addEventListener('click', function () {
-      $('#login-identifier').value = AuthAPI.config.demoAccount.identifier;
-      $('#login-password').value = AuthAPI.config.demoAccount.password;
-      clearErrors(loginForm);
-      hideAlert(loginAlert);
-      $('#login-submit').focus();
-    });
-  }
-
   /* ---------------- 忘记密码 ---------------- */
 
   $('#forgot-link').addEventListener('click', function () {

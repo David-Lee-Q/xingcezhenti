@@ -11,9 +11,6 @@
     // 例：'https://api.example.com'；留空 = 本地模拟
     apiBase: '',
     timeout: 12000,
-    // 演示身份：正式部署请置为 false 并清空 demoAccount
-    demoMode: true,
-    demoAccount: { identifier: '13800001234', password: 'demo1234' },
     keys: {
       users: 'zhijin.auth.users',
       token: 'zhijin.auth.token',
@@ -73,24 +70,22 @@
   function readUsers() { return readJSON(CONFIG.keys.users, []); }
   function writeUsers(list) { storage(CONFIG.keys.users, JSON.stringify(list)); }
 
-  function seedDemoUser() {
+  /* 清理早期演示账号（u_demo / 13800001234）在本机的残留数据 */
+  (function purgeDemoAccount() {
     var users = readUsers();
-    if (users.some(function (u) { return u.phone === CONFIG.demoAccount.identifier; })) return;
-    digest(CONFIG.demoAccount.password).then(function (hash) {
-      var fresh = readUsers();
-      if (fresh.some(function (u) { return u.phone === CONFIG.demoAccount.identifier; })) return;
-      fresh.push({
-        id: 'u_demo',
-        name: '张岩',
-        phone: CONFIG.demoAccount.identifier,
-        email: '',
-        organization: '农业管理 2024 级',
-        passwordHash: hash,
-        createdAt: Date.now()
+    if (Array.isArray(users)) {
+      var kept = users.filter(function (u) {
+        return !(u && (u.id === 'u_demo' || String(u.phone) === '13800001234'));
       });
-      writeUsers(fresh);
-    });
-  }
+      if (kept.length !== users.length) writeUsers(kept);
+    }
+    var current = readJSON(CONFIG.keys.user, null);
+    if (current && (current.id === 'u_demo' || String(current.phone) === '13800001234')) {
+      storage(CONFIG.keys.token, null);
+      storage(CONFIG.keys.user, null);
+      try { sessionStorage.removeItem(CONFIG.keys.token); } catch (e) { /* 忽略 */ }
+    }
+  })();
 
   var PHONE = /^1[3-9]\d{9}$/;
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -251,7 +246,6 @@
     currentUser: function () { return readJSON(CONFIG.keys.user, null); }
   };
 
-  seedDemoUser();
   global.AuthAPI = AuthAPI;
 
   /*
