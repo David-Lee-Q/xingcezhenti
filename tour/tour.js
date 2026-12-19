@@ -5,7 +5,7 @@
   'use strict';
 
   var STORAGE_KEY = 'zhijin-tour-home';
-  var STEP_TOTAL = 4;
+  var STEP_TOTAL = 6;
 
   function readFlag() {
     try { return localStorage.getItem(STORAGE_KEY) === '1'; } catch (e) { return false; }
@@ -42,13 +42,44 @@
     return firstVisible(matched);
   }
 
+  function findByText(tag, text) {
+    var nodes = document.querySelectorAll(tag);
+    var matched = [];
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].textContent.indexOf(text) >= 0) matched.push(nodes[i]);
+    }
+    return firstVisible(matched);
+  }
+
   var steps = [
+    {
+      find: function () {
+        var buttons = document.querySelectorAll('button');
+        var matched = [];
+        for (var i = 0; i < buttons.length; i++) {
+          if (buttons[i].textContent.indexOf('继续上次练习') >= 0) matched.push(buttons[i]);
+        }
+        return firstVisible(matched);
+      },
+      title: '接着上次练',
+      desc: '点这里直接回到上次停下的位置，不用每次重新挑模块和考点。'
+    },
     {
       find: function () {
         return firstVisible(document.querySelectorAll('.module-grid > *'));
       },
       title: '按章节刷题',
       desc: '六大模块 8410 道真题，点开任意模块就按考点开刷，答完立即出解析。'
+    },
+    {
+      find: function () {
+        var head = findByText('h2, h3', '今日安排');
+        if (!head) return null;
+        var section = head.closest('section');
+        return visible(section) ? section : head;
+      },
+      title: '今日安排',
+      desc: '按薄弱模块排好的当日任务，做完勾选，进度会算进今晚的复盘。'
     },
     {
       find: function () {
