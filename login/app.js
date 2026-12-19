@@ -368,8 +368,15 @@
 
   var cachedUser = AuthAPI.currentUser();
   if (cachedUser && cachedUser.phone) {
+    // 已有登录态：直接展示账号卡片，随时可以退出
     $('#login-identifier').value = cachedUser.phone;
+    $('#success-title').textContent = '已登录' + (cachedUser.name ? '，' + cachedUser.name : '');
+    $('#success-desc').textContent = cachedUser.phone +
+      (cachedUser.organization ? ' · ' + cachedUser.organization : '') +
+      '　练习记录保存在这台设备。';
+    showPanel('success');
+  } else {
+    showPanel('login');
+    card.setAttribute('data-tab', 'login');
   }
-  showPanel('login');
-  card.setAttribute('data-tab', 'login');
 })();
