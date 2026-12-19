@@ -1,0 +1,129 @@
+{
+  "demo": true,
+  "generatedAt": "2026-12-19T00:49:52.752Z",
+  "total": 12,
+  "modules": [
+    {
+      "id": "politics",
+      "name": "政治理论",
+      "dir": "原创演示",
+      "total": 2,
+      "paperCount": 1,
+      "file": "questions-politics.json",
+      "chapters": [
+        {
+          "name": "科学决策",
+          "count": 1
+        },
+        {
+          "name": "依法行政",
+          "count": 1
+        }
+      ],
+      "years": [
+        2026
+      ]
+    },
+    {
+      "id": "common",
+      "name": "常识判断",
+      "dir": "原创演示",
+      "total": 2,
+      "paperCount": 1,
+      "file": "questions-common.json",
+      "chapters": [
+        {
+          "name": "科技常识",
+          "count": 2
+        }
+      ],
+      "years": [
+        2026
+      ]
+    },
+    {
+      "id": "verbal",
+      "name": "言语理解与表达",
+      "dir": "原创演示",
+      "total": 2,
+      "paperCount": 1,
+      "file": "questions-verbal.json",
+      "chapters": [
+        {
+          "name": "逻辑填空",
+          "count": 1
+        },
+        {
+          "name": "中心理解",
+          "count": 1
+        }
+      ],
+      "years": [
+        2026
+      ]
+    },
+    {
+      "id": "math",
+      "name": "数量关系",
+      "dir": "原创演示",
+      "total": 2,
+      "paperCount": 1,
+      "file": "questions-math.json",
+      "chapters": [
+        {
+          "name": "利润问题",
+          "count": 1
+        },
+        {
+          "name": "工程问题",
+          "count": 1
+        }
+      ],
+      "years": [
+        2026
+      ]
+    },
+    {
+      "id": "logic",
+      "name": "判断推理",
+      "dir": "原创演示",
+      "total": 2,
+      "paperCount": 1,
+      "file": "questions-logic.json",
+      "chapters": [
+        {
+          "name": "翻译推理",
+          "count": 1
+        },
+        {
+          "name": "定义判断",
+          "count": 1
+        }
+      ],
+      "years": [
+        2026
+      ]
+    },
+    {
+      "id": "data",
+      "name": "资料分析",
+      "dir": "原创演示",
+      "total": 2,
+      "paperCount": 1,
+      "file": "questions-data.json",
+      "chapters": [
+        {
+          "name": "基期量",
+          "count": 1
+        },
+        {
+          "name": "现期比重",
+          "count": 1
+        }
+      ],
+      "years": [
+        2026
+      ]
+    }
+  ]
+}

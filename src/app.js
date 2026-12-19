@@ -194,7 +194,7 @@ function renderChrome() {
           </div>
         </header>
         <main id="view-root" class="view-root" tabindex="-1"></main>
-        <footer class="app-footer">题库整理：ERRRC / xingcezhenti · 仅限个人学习，禁止商业使用与二次分发</footer>
+        <footer class="app-footer">${catalog.demo ? '公开演示版 · 所有题目均为原创示例，不含仓库真题内容' : '题库整理：ERRRC / xingcezhenti · 仅限个人学习，禁止商业使用与二次分发'}</footer>
       </section>
     </div>
     <nav class="mobile-nav glass-panel" aria-label="移动端导航">${nav}</nav>`;
@@ -280,7 +280,7 @@ function renderHome() {
       <section class="daily-hero glass-card reveal-item" style="--delay:70ms">
         <div class="hero-glow"></div><div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
         <div class="hero-copy"><span class="eyebrow">${icon('sparkles', 15)} TODAY'S FOCUS</span><h2>今天，也向<br/>上岸靠近一点。</h2><p>从「${activeModule.name}」继续，把零散时间变成真正的积累。</p><button class="primary-button light" data-action="continue-practice">${icon('play', 17)} 继续上次练习 <span>${activeModule.name}</span></button></div>
-        <div class="hero-progress"><div class="liquid-ring" style="--progress:${progress * 3.6}deg"><div class="liquid-ring-inner"><small>今日完成</small><b>${todayCount}<em> / ${state.dailyTarget}</em></b><span>${progress}%</span></div></div><div class="hero-mini-stats"><span><b>${percent(todayCorrect, todayCount)}%</b>今日正确率</span><i></i><span><b>${formatNumber(catalog.total)}</b>精选真题</span></div></div>
+        <div class="hero-progress"><div class="liquid-ring" style="--progress:${progress * 3.6}deg"><div class="liquid-ring-inner"><small>今日完成</small><b>${todayCount}<em> / ${state.dailyTarget}</em></b><span>${progress}%</span></div></div><div class="hero-mini-stats"><span><b>${percent(todayCorrect, todayCount)}%</b>今日正确率</span><i></i><span><b>${formatNumber(catalog.total)}</b>${catalog.demo ? '原创演示题' : '精选真题'}</span></div></div>
       </section>
       <div class="section-heading reveal-item" style="--delay:120ms"><div><span class="section-kicker">CHAPTERS</span><h2>按章节，逐个击破</h2></div><button class="text-button" data-view="practice">全部章节 ${icon('arrowRight', 16)}</button></div>
       <section class="module-grid">${moduleCards}</section>
