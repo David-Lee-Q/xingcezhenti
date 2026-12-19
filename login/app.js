@@ -311,10 +311,12 @@
   }
 
   $('#success-back').addEventListener('click', function () {
+    AuthAPI.logout().catch(function () {});
     $('#login-password').value = '';
     $('#reg-password').value = '';
     $('#reg-confirm').value = '';
     showPanel('login');
+    showAlert(loginAlert, '已退出登录，账号记录已清除', 'info');
   });
 
   /* ---------------- 演示身份 ---------------- */
