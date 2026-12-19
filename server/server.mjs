@@ -210,6 +210,27 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 200, { user: publicUser(user) });
     }
 
+    if (pathname === '/api/auth/password' && req.method === 'POST') {
+      const { user, token, sessions } = await requireUser(req);
+      const body = await readBody(req);
+      const oldPassword = String(body.oldPassword || '');
+      const newPassword = String(body.newPassword || '');
+      if (hashPassword(oldPassword, user.salt) !== user.passwordHash) throw apiError('当前密码不正确', 400);
+      if (newPassword.length < 6) throw apiError('新密码至少 6 位', 400);
+      if (newPassword === oldPassword) throw apiError('新密码不能与当前密码相同', 400);
+      user.salt = crypto.randomBytes(16).toString('hex');
+      user.passwordHash = hashPassword(newPassword, user.salt);
+      const users = (await loadStore('users')) || [];
+      const index = users.findIndex((item) => item.id === user.id);
+      if (index >= 0) users[index] = user;
+      await saveStore('users', users);
+      Object.keys(sessions).forEach((key) => {
+        if (key !== token) delete sessions[key];
+      });
+      await saveStore('sessions', sessions);
+      return sendJson(res, 200, { ok: true });
+    }
+
     if (pathname === '/api/auth/forgot-password' && req.method === 'POST') {
       return sendJson(res, 200, { ok: true, message: '如果账号存在，重置链接已发送' });
     }

@@ -696,6 +696,83 @@
     actions.appendChild(saveBtn);
     modal.appendChild(actions);
 
+    /* 修改密码 */
+    if (user) {
+      modal.appendChild(el('h3', 'acct-section-title', '修改密码'));
+      var pwdFields = el('div', 'acct-fields');
+      var oldPwd = fieldInput('acctOldPwd', '当前密码', '', false);
+      var newPwd = fieldInput('acctNewPwd', '新密码（至少 6 位）', '', false);
+      var repPwd = fieldInput('acctRepPwd', '确认新密码', '', false);
+      oldPwd.input.type = 'password';
+      newPwd.input.type = 'password';
+      repPwd.input.type = 'password';
+      pwdFields.appendChild(oldPwd.wrap);
+      pwdFields.appendChild(newPwd.wrap);
+      pwdFields.appendChild(repPwd.wrap);
+      modal.appendChild(pwdFields);
+
+      var pwdActions = el('div', 'acct-actions');
+      var pwdBtn = el('button', 'acct-btn', '更新密码');
+      pwdBtn.type = 'button';
+      pwdBtn.addEventListener('click', function () {
+        var oldValue = oldPwd.input.value;
+        var newValue = newPwd.input.value;
+        if (!oldValue || !newValue) {
+          toast('请填写当前密码和新密码');
+          return;
+        }
+        if (newValue.length < 6) {
+          toast('新密码至少 6 位');
+          newPwd.input.focus();
+          return;
+        }
+        if (newValue !== repPwd.input.value) {
+          toast('两次输入的新密码不一致');
+          repPwd.input.focus();
+          return;
+        }
+        if (newValue === oldValue) {
+          toast('新密码不能与当前密码相同');
+          newPwd.input.focus();
+          return;
+        }
+        var token = localStorage.getItem(AUTH_TOKEN_KEY);
+        if (!token) {
+          toast('登录状态已失效，请重新登录');
+          return;
+        }
+        pwdBtn.disabled = true;
+        pwdBtn.textContent = '提交中…';
+        fetch('/api/auth/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ oldPassword: oldValue, newPassword: newValue })
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!res.ok) throw new Error(data.error || '修改失败，请稍后重试');
+              return data;
+            });
+          })
+          .then(function () {
+            oldPwd.input.value = '';
+            newPwd.input.value = '';
+            repPwd.input.value = '';
+            toast('密码已更新，其他设备需重新登录');
+          })
+          .catch(function (error) {
+            toast(error.message || '修改失败，请稍后重试');
+          })
+          .then(function () {
+            pwdBtn.disabled = false;
+            pwdBtn.textContent = '更新密码';
+          });
+      });
+      pwdActions.appendChild(pwdBtn);
+      modal.appendChild(pwdActions);
+      modal.appendChild(el('p', 'acct-note', '修改后当前设备保持登录，其他设备上的登录会自动失效。'));
+    }
+
     /* 账号与数据 */
     modal.appendChild(el('h3', 'acct-section-title', '账号与数据'));
     var danger = el('div', 'acct-actions');
