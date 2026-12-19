@@ -3,6 +3,7 @@ import { icon, teacherAvatar } from './icons.js';
 import { buildTutorReply, initialTutorMessage, escapeHtml, cleanText } from './tutor.js';
 
 const STORAGE_KEY = 'zhijin-study-v1';
+const DATA_BASE = `${import.meta.env.BASE_URL}data/`;
 const MODULE_ORDER = ['politics', 'common', 'verbal', 'math', 'logic', 'data'];
 const MODULE_COLORS = {
   politics: '#d77861', common: '#b38a37', verbal: '#397dc0',
@@ -149,6 +150,7 @@ function sanitizeRichText(raw = '') {
       const src = element.getAttribute('src') || '';
       if (!src.startsWith('/images/')) element.remove();
       else {
+        element.setAttribute('src', `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`);
         element.setAttribute('loading', 'lazy');
         element.setAttribute('alt', element.getAttribute('alt') || '题目图表');
       }
@@ -202,12 +204,20 @@ function renderLoading(message = '正在加载真题…') {
   document.querySelector('#view-root').innerHTML = `<div class="loading-state glass-card"><span class="loading-ring"></span><p>${message}</p></div>`;
 }
 
+async function fetchDataFile(file) {
+  const url = `${DATA_BASE}${file}`;
+  const response = await fetch(url);
+  const contentType = response.headers.get('content-type') || '';
+  if (!response.ok || !contentType.includes('application/json')) {
+    throw new Error(`题库文件未找到：${url}。请先运行 npm run data，再重新启动。`);
+  }
+  return response.json();
+}
+
 async function loadModule(id) {
   if (questionCache.has(id)) return questionCache.get(id);
   const module = moduleById(id);
-  const response = await fetch(`/data/${module.file}`);
-  if (!response.ok) throw new Error(`题库加载失败（${response.status}）`);
-  const questions = await response.json();
+  const questions = await fetchDataFile(module.file);
   questionCache.set(id, questions);
   return questions;
 }
@@ -754,9 +764,7 @@ setInterval(checkReminder, 30000);
 
 async function bootstrap() {
   try {
-    const response = await fetch('/data/catalog.json');
-    if (!response.ok) throw new Error('题库目录尚未生成，请先运行 npm run data');
-    catalog = await response.json();
+    catalog = await fetchDataFile('catalog.json');
     catalog.modules.sort((a, b) => MODULE_ORDER.indexOf(a.id) - MODULE_ORDER.indexOf(b.id));
     if (!catalog.modules.some((module) => module.id === state.moduleId)) state.moduleId = 'verbal';
     renderView();

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "data": "node scripts/build-questions.mjs",
+    "predev": "node scripts/build-questions.mjs",
     "dev": "vite --host 0.0.0.0",
     "build": "node scripts/build-questions.mjs && vite build",
     "preview": "vite preview --host 0.0.0.0"
