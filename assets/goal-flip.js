@@ -6,21 +6,24 @@
   var FRONT_MS = 120 * 1000;
   var BACK_MS = 30 * 1000;
 
+  // 只收有明确出处、可查证的句子；国学派注明篇目，西方引语注明作者
   var QUOTES = [
-    { en: 'Genius is one percent inspiration and ninety-nine percent perspiration.', cn: '天才是百分之一的灵感，加上百分之九十九的汗水。', by: '爱迪生' },
-    { en: 'The secret of getting ahead is getting started.', cn: '领先的秘诀，就是开始动手。', by: '马克·吐温' },
-    { en: 'The journey of a thousand miles begins with a single step.', cn: '千里之行，始于足下。', by: '老子' },
-    { en: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', cn: '我们由反复的行为造就，卓越不是一个动作，而是一种习惯。', by: '威尔·杜兰特' },
-    { en: 'It always seems impossible until it is done.', cn: '在做成之前，一切看起来都不可能。', by: '曼德拉' },
-    { en: 'Success is the sum of small efforts, repeated day in and day out.', cn: '成功是日复一日、细小努力的总和。', by: '罗伯特·科利尔' },
-    { en: 'Learning never exhausts the mind.', cn: '学习永远不会让头脑疲惫。', by: '达·芬奇' },
-    { en: 'It is not that I am so smart, it is just that I stay with problems longer.', cn: '不是我有多聪明，只是我在问题上停留得更久。', by: '爱因斯坦' },
-    { en: 'A goal without a plan is just a wish.', cn: '没有计划的目标，只是一个愿望。', by: '圣埃克苏佩里' },
-    { en: 'Discipline is the bridge between goals and accomplishment.', cn: '自律是目标与成就之间的桥梁。', by: '吉姆·罗恩' },
-    { en: 'Fall seven times, stand up eight.', cn: '跌倒七次，第八次也要站起来。', by: '日本谚语' },
-    { en: 'Patience is bitter, but its fruit is sweet.', cn: '耐心是苦涩的，但它的果实甘甜。', by: '亚里士多德' },
-    { en: 'The expert in anything was once a beginner.', cn: '任何领域的行家，都曾是新手。', by: '海伦·海斯' },
-    { en: 'Little by little, one travels far.', cn: '一步一步，也能走得很远。', by: '托尔金' }
+    { cn: '千里之行，始于足下。', en: 'A journey of a thousand miles begins with a single step.', by: '老子《道德经》' },
+    { cn: '不积跬步，无以至千里。', en: 'Without piling up small steps, there is no way to reach a thousand miles.', by: '荀子《劝学》' },
+    { cn: '学而时习之，不亦说乎。', en: 'To learn and to practise what one has learned in due time — is that not a joy?', by: '《论语·学而》' },
+    { cn: '学而不思则罔，思而不学则殆。', en: 'Learning without thought is labour lost; thought without learning is perilous.', by: '《论语·为政》' },
+    { cn: '业精于勤，荒于嬉。', en: 'Mastery comes from diligence and is ruined by frivolity.', by: '韩愈《进学解》' },
+    { cn: '凡事豫则立，不豫则废。', en: 'In all things, success lies in prior preparation; without it, all comes to ruin.', by: '《礼记·中庸》' },
+    { cn: '博观而约取，厚积而薄发。', en: 'Read widely and take the essence; store deeply and release with restraint.', by: '苏轼《稼说送张琥》' },
+    { cn: '问渠那得清如许，为有源头活水来。', en: 'How does the pond stay so clear? Because fresh water keeps flowing in.', by: '朱熹《观书有感》' },
+    { cn: '天才是百分之一的灵感，加上百分之九十九的汗水。', en: 'Genius is one percent inspiration and ninety-nine percent perspiration.', by: '爱迪生' },
+    { cn: '我们由反复的行为造就，卓越不是一种动作，而是一种习惯。', en: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', by: '威尔·杜兰特《哲学的故事》' },
+    { cn: '不是我有多聪明，只是我在问题上停留得更久。', en: 'It is not that I am so smart; it is just that I stay with problems longer.', by: '爱因斯坦' },
+    { cn: '没有计划的目标，只是一个愿望。', en: 'A goal without a plan is just a wish.', by: '圣埃克苏佩里' },
+    { cn: '自律是目标与成就之间的桥梁。', en: 'Discipline is the bridge between goals and accomplishment.', by: '吉姆·罗恩' },
+    { cn: '成功是日复一日、细小努力的总和。', en: 'Success is the sum of small efforts, repeated day in and day out.', by: '罗伯特·科利尔' },
+    { cn: '说得好不如做得好。', en: 'Well done is better than well said.', by: '本杰明·富兰克林' },
+    { cn: '跌倒七次，第八次也要站起来。', en: 'Fall seven times, stand up eight.', by: '日本谚语' }
   ];
 
   var STYLE_ID = 'goal-flip-style';
@@ -28,13 +31,13 @@
     '.sidebar-goal{position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.45,.05,.25,1)}',
     '.sidebar-goal.is-flipped{transform:perspective(900px) rotateY(180deg)}',
     '.sidebar-goal>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}',
-    '.goal-back{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:7px;',
-    'padding:16px 13px;border-radius:21px;text-align:center;transform:rotateY(180deg);',
+    '.goal-back{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:9px;',
+    'padding:18px 14px;border-radius:21px;text-align:center;transform:rotateY(180deg);',
     'background:linear-gradient(155deg,#e3e9f8,#f8f9fd);border:1px solid rgba(255,255,255,.68)}',
-    '.goal-back>b{font-size:9px;letter-spacing:.16em;color:#7c86a4;font-weight:600}',
-    '.goal-back>p{margin:0;font-size:10px;line-height:1.72;color:#3d4a68}',
-    '.goal-back>p.en{font-style:italic;color:#5b688a}',
-    '.goal-back>small{font-size:9px;color:#8c909d;letter-spacing:.04em}'
+    '.goal-back>p{margin:0}',
+    '.goal-back>p.cn{font-size:13px;line-height:1.78;color:#2c3856;font-weight:600}',
+    '.goal-back>p.en{font-size:9.5px;line-height:1.62;color:#7b86a3;font-style:italic}',
+    '.goal-back>small{font-size:9px;color:#98a0b4;letter-spacing:.03em}'
   ].join('');
 
   var card = null;
@@ -61,9 +64,8 @@
   function render() {
     var quote = pickQuote();
     back.innerHTML =
-      '<b>每日一句</b>' +
-      '<p class="en">“' + quote.en + '”</p>' +
-      '<p>“' + quote.cn + '”</p>' +
+      '<p class="cn">' + quote.cn + '</p>' +
+      '<p class="en">' + quote.en + '</p>' +
       '<small>— ' + quote.by + '</small>';
   }
 
