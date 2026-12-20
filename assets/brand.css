@@ -43,3 +43,49 @@
 @media (max-width: 1024px) {
   .sidebar-paper-link { display: none; }
 }
+
+/* 套卷模式：刷题页头部的当前试卷标识 */
+.paper-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 320px;
+  padding: 5px 8px 5px 9px;
+  border-radius: 10px;
+  background: rgba(43, 86, 204, .09);
+  border: 1px solid rgba(43, 86, 204, .16);
+  color: #2b56cc;
+  font-size: 10.5px;
+}
+
+.paper-scope > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paper-scope > b {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(43, 86, 204, .14);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.paper-scope > button {
+  flex: none;
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b7ba8;
+  cursor: pointer;
+}
+
+.paper-scope > button:hover { background: rgba(43, 86, 204, .14); color: #2b56cc; }
+
+@media (max-width: 760px) {
+  .paper-scope { max-width: 100%; }
+}

@@ -149,6 +149,30 @@ body {
 
 .paper-detail { border-top: 1px solid var(--line); padding: 6px 18px 16px; }
 
+.paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 4px;
+}
+
+.paper-actions span { color: var(--muted); font-size: 11.5px; }
+
+.paper-start {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3f6bff, #2b56cc);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 22px rgba(43, 86, 204, .28);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.paper-start:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(43, 86, 204, .34); }
+
 .paper-module { margin-top: 12px; }
 .paper-module > h3 { margin: 0 0 7px; font-size: 12px; color: #495273; font-weight: 600; }
 .paper-module > h3 span { color: #9aa2b6; font-weight: 400; margin-left: 6px; }

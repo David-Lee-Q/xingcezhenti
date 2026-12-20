@@ -111,7 +111,16 @@
     paper.items.forEach(function (item) {
       (groups[item.moduleId] = groups[item.moduleId] || []).push(item);
     });
-    return MODULE_ORDER.filter(function (m) { return groups[m[0]]; }).map(function (m) {
+    var firstModule = MODULE_ORDER.filter(function (m) { return groups[m[0]]; })[0];
+    var firstItem = firstModule && groups[firstModule[0]].slice()
+      .sort(function (a, b) { return (a.number || 0) - (b.number || 0); })[0];
+    var startUrl = firstItem
+      ? '/?module=' + encodeURIComponent(firstItem.moduleId) + '&paper=' + encodeURIComponent(paper.exam) + '&qid=' + encodeURIComponent(firstItem.qid) + '&total=' + paper.count
+      : '/';
+    var header = '<div class="paper-actions"><a class="paper-start" href="' + startUrl + '">按这套卷开刷</a>' +
+      '<span>从「' + esc(firstModule ? firstModule[1] : '') + '」开始，可随时切模块</span></div>';
+
+    return header + MODULE_ORDER.filter(function (m) { return groups[m[0]]; }).map(function (m) {
       var rows = groups[m[0]].slice().sort(function (a, b) { return (a.number || 0) - (b.number || 0); })
         .map(function (item) {
           var q = (map[item.moduleId] || {})[item.qid];
