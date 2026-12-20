@@ -217,18 +217,25 @@
   letter-spacing: .06em;
 }
 
+/* 题签式标题：固定在封面上方，避开地标墨影与右侧竖排省名 */
 .papers-view .book-title {
   position: relative;
   z-index: 2;
-  margin: auto 0;
-  padding: 8px 2px;
+  align-self: stretch;
+  margin: 10px 20px 0 0;
+  padding: 7px 8px 7px 10px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent, #6b4a30) 30%, transparent);
+  border-left: 3px solid color-mix(in srgb, var(--accent, #6b4a30) 72%, transparent);
+  background: linear-gradient(180deg, rgba(251, 246, 235, .74), rgba(244, 234, 214, .62));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 2px 6px rgba(96, 70, 34, .08);
   color: #2a2830;
-  font-size: 16px;
-  line-height: 1.52;
+  font-size: 15.5px;
+  line-height: 1.48;
   font-weight: 700;
   letter-spacing: .01em;
   text-align: center;
-  text-shadow: 0 0 7px rgba(249, 243, 230, .88), 0 1px 0 rgba(255, 253, 246, .9);
+  text-shadow: 0 1px 0 rgba(255, 253, 246, .75);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -309,7 +316,7 @@
   .papers-view .book-cover::before { width: 13px; }
   .papers-view .book-cover::after { left: 12px; width: 6px; }
   .papers-view .book-spine-label { left: 2px; width: 9px; font-size: 7px; letter-spacing: 4px; }
-  .papers-view .book-title { font-size: 14px; }
+  .papers-view .book-title { font-size: 13.5px; margin: 8px 14px 0 0; padding: 5px 5px 5px 7px; }
   .papers-view .book-year { font-size: 9.5px; padding: 2px 6px; }
   .papers-view .book-seal { top: 9px; right: 9px; width: 22px; height: 22px; font-size: 13px; }
   .papers-view .book-meta { left: 21px; right: 10px; font-size: 9.5px; }
