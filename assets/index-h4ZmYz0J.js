@@ -77,6 +77,7 @@
       </section>
       <div class="section-heading reveal-item" style="--delay:120ms"><div><span class="section-kicker">CHAPTERS</span><h2>按章节，逐个击破</h2></div><button class="text-button" data-view="practice">全部章节 ${o("arrowRight",16)}</button></div>
       <section class="module-grid">${g}</section>
+      <a class="paper-entry glass-card reveal-item" href="/papers" style="--delay:160ms"><span class="paper-entry-icon">${o("book",18)}</span><div><b>试卷库 · 按套卷开刷</b><small>72 套真题按年份地区浏览，整套顺序作答</small></div>${o("arrowRight",16)}</a>
       <section class="week-card glass-card reveal-item" style="--delay:180ms">
         <div class="card-heading"><div><span class="section-kicker">WEEKLY RHYTHM</span><h3>本周学习节奏</h3></div><span class="soft-badge">共 ${d.reduce((u,$)=>u+$.count,0)} 题</span></div>
         <div class="mini-week-chart">${d.map(u=>`<div class="mini-day"><div class="mini-bar-track"><span style="height:${Math.max(5,u.count/b*100)}%" class="${u.count?"":"empty"}"></span><i>${u.count||""}</i></div><small>${u.label}</small></div>`).join("")}</div>
