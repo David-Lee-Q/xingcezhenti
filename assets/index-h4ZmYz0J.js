@@ -42,7 +42,6 @@
           <b>今日小目标</b><p>${n>=s.dailyTarget?"目标达成，记得复盘错题":`再练 ${Math.max(0,s.dailyTarget-n)} 题，保持自己的节奏`}</p>
           <button data-view="practice">继续练习 ${o("arrowRight",15)}</button>
         </div>
-        <div class="sidebar-foot"><span class="status-dot"></span> 本地保存 · 安心学习</div>
       </aside>
       <section class="workspace">
         <header class="topbar">
