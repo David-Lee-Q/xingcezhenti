@@ -24,12 +24,14 @@
     ['#8a6bb5', '#43305f']
   ];
 
-  var state = { books: [], year: 'all', region: 'all', keyword: '' };
+  var PER_PAGE = 12;
+  var state = { books: [], year: 'all', region: 'all', keyword: '', page: 1 };
   var shelf = document.getElementById('paper-shelf');
   var sub = document.getElementById('paper-sub');
   var yearsEl = document.getElementById('paper-years');
   var regionEl = document.getElementById('paper-region');
   var searchEl = document.getElementById('paper-search');
+  var pagerEl = document.getElementById('paper-pager');
 
   function esc(text) {
     return String(text == null ? '' : text).replace(/[&<>"']/g, function (ch) {
@@ -103,17 +105,38 @@
     regionEl.value = state.region;
   }
 
+  function renderPager(total) {
+    var pages = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (state.page > pages) state.page = pages;
+    if (pages <= 1) {
+      pagerEl.innerHTML = total ? '<span class="pager-info">共 ' + total + ' 本</span>' : '';
+      return;
+    }
+    var buttons = '';
+    for (var i = 1; i <= pages; i += 1) {
+      buttons += '<button class="' + (i === state.page ? 'active' : '') + '" data-page="' + i + '">' + i + '</button>';
+    }
+    pagerEl.innerHTML = '<button data-page="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + '>上一页</button>' +
+      buttons +
+      '<button data-page="' + (state.page + 1) + '"' + (state.page === pages ? ' disabled' : '') + '>下一页</button>';
+  }
+
   function render() {
     var books = filtered();
     sub.textContent = '共 ' + state.books.length + ' 套试卷 · ' + (window.__PAPER_TOTAL__ || 0) +
-      ' 道去重真题，当前书架 ' + books.length + ' 本';
+      ' 道去重真题，当前书架 ' + books.length + ' 本（每页 ' + PER_PAGE + ' 本）';
 
     if (!books.length) {
       shelf.innerHTML = '<p class="paper-empty">没有匹配的试卷，换个关键词、年份或地区试试。</p>';
+      pagerEl.innerHTML = '';
       return;
     }
 
-    shelf.innerHTML = books.map(function (item) {
+    renderPager(books.length);
+    var start = (state.page - 1) * PER_PAGE;
+    var pageBooks = books.slice(start, start + PER_PAGE);
+
+    shelf.innerHTML = pageBooks.map(function (item) {
       var book = item.book;
       var color = coverColor(book);
       var title = shortName(item.exam);
@@ -132,17 +155,30 @@
     var chip = event.target.closest('.paper-chip');
     if (!chip) return;
     state.year = chip.getAttribute('data-year');
+    state.page = 1;
     renderYears();
     render();
   });
 
   regionEl.addEventListener('change', function () {
     state.region = regionEl.value;
+    state.page = 1;
     render();
+  });
+
+  pagerEl.addEventListener('click', function (event) {
+    var btn = event.target.closest('button[data-page]');
+    if (!btn || btn.disabled) return;
+    var target = Number(btn.getAttribute('data-page'));
+    if (!target) return;
+    state.page = target;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   searchEl.addEventListener('input', function () {
     state.keyword = searchEl.value;
+    state.page = 1;
     render();
   });
 

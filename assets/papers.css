@@ -115,13 +115,22 @@ body {
 /* 书架矩阵 */
 .paper-shelf {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
-  gap: 22px 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 24px;
+}
+
+@media (max-width: 1080px) {
+  .paper-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .paper-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
 }
 
 .book {
   position: relative;
   display: block;
+  width: 100%;
   border-radius: 14px;
   text-decoration: none;
   color: inherit;
@@ -131,10 +140,11 @@ body {
 .book:hover { transform: translateY(-6px); }
 
 .book-cover {
+  display: block;
   position: relative;
   aspect-ratio: 3 / 4.1;
   border-radius: 14px;
-  padding: 16px 14px 14px 22px;
+  padding: 16px 14px 46px 22px;
   overflow: hidden;
   color: #fff;
   background: linear-gradient(155deg, var(--c1), var(--c2));
@@ -176,7 +186,7 @@ body {
   line-height: 1.5;
   font-weight: 600;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -243,8 +253,35 @@ body {
 
 @media (max-width: 640px) {
   body { padding: 14px 14px 48px; }
-  .paper-shelf { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 18px 12px; }
-  .book-cover { padding: 13px 11px 12px 18px; }
+  .book-cover { padding: 13px 11px 40px 18px; }
   .book-title { font-size: 12.5px; }
   .book-meta { left: 18px; right: 11px; font-size: 9.5px; }
 }
+
+/* 书架翻页 */
+.paper-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 30px 0 4px;
+  flex-wrap: wrap;
+}
+
+.paper-pager button {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .92);
+  background: rgba(255, 255, 255, .7);
+  color: #4a5470;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.paper-pager button:hover:not(:disabled) { background: #fff; color: var(--blue); box-shadow: 0 8px 18px rgba(31, 58, 122, .12); }
+.paper-pager button.active { background: var(--blue); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(43, 86, 204, .26); }
+.paper-pager button:disabled { opacity: .45; cursor: default; }
+.paper-pager .pager-info { margin: 0 6px; color: var(--muted); font-size: 12px; }
