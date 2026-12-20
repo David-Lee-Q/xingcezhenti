@@ -84,7 +84,7 @@
 .papers-view .paper-shelf {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px 22px;
+  gap: 28px 22px;
 }
 
 @media (max-width: 1080px) {
@@ -101,8 +101,57 @@
   width: 100%;
   text-decoration: none;
   color: inherit;
-  perspective: 1400px;
   -webkit-tap-highlight-color: transparent;
+}
+
+.papers-view .book-stage {
+  position: relative;
+  display: block;
+  perspective: 1400px;
+}
+
+.papers-view .book-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.papers-view .book-name {
+  max-width: 100%;
+  color: #2c3550;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  transition: color .18s ease;
+}
+
+.papers-view .book:hover .book-name { color: var(--paper-blue); }
+
+.papers-view .book-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.papers-view .book-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 42, 68, .08);
+  background: rgba(255, 255, 255, .72);
+  color: #6f7891;
+  font-size: 9.5px;
+  line-height: 1;
+}
+
+.papers-view .book-tag.year {
+  border-color: rgba(178, 58, 42, .16);
+  background: rgba(178, 58, 42, .08);
+  color: #8c2b39;
 }
 
 .papers-view .book-shadow {

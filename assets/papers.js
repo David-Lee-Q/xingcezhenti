@@ -159,6 +159,7 @@
       var spine = theme.spine || (theme.shortName + '卷');
       return '<a class="book" href="' + startUrl(item.exam, book) + '" style="--accent:' + theme.accent +
         '" aria-label="' + esc(title) + '，开始刷题">' +
+        '<span class="book-stage">' +
         '<span class="book-shadow" aria-hidden="true"></span>' +
         '<span class="book-obj">' +
         '<span class="book-pages" aria-hidden="true"></span>' +
@@ -171,6 +172,12 @@
         '<span class="book-title">' + esc(displayTitle) + '</span>' +
         '<span class="book-meta"><span>' + esc(book.region || '全国') + '</span><span>' + book.total + ' 题</span></span>' +
         '<span class="book-mask"><span class="book-start">开始刷题</span><small>' + esc(moduleSummary(book)) + '</small></span>' +
+        '</span></span></span>' +
+        '<span class="book-caption">' +
+        '<span class="book-name" title="' + esc(title) + '">' + esc(displayTitle) + '</span>' +
+        '<span class="book-tags">' +
+        '<span class="book-tag year">' + esc(book.year || '—') + ' 年</span>' +
+        '<span class="book-tag">' + esc(book.region || '全国') + '</span>' +
         '</span></span></a>';
     }).join('');
   }
