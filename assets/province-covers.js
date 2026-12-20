@@ -1,6 +1,6 @@
 /**
  * 省份封面主题：宣纸儒风。
- * 每套卷按地区（省 / 国考 / 深圳市考）匹配：宣纸底纹 + 省份地标墨影 + 竖排省名 + 朱红简称印。
+ * 每套卷按地区（省 / 国考 / 深圳市考）匹配：宣纸底纹 + 省份地标墨影 + 朱红简称印。
  * 这里只负责封面美术层（SVG），立体书壳结构由 papers.css 负责。
  */
 (function () {
@@ -75,53 +75,42 @@
     };
   }
 
-  function verticalName(name) {
-    var chars = String(name || '').split('');
-    var start = 86;
-    return chars.map(function (ch, i) {
-      return '<text x="268" y="' + (start + i * 15) + '">' + ch + '</text>';
-    }).join('');
-  }
-
-  // 生成封面 SVG：宣纸底 + 竹简竖纹 + 双线框 + 省份底纹 + 淡墨大简称 + 地标墨影 + 竖排省名
+  // 生成封面 SVG（16:9 横版缩略图）：宣纸底 + 竹简竖纹 + 双线框 + 省份底纹 + 淡墨大简称 + 地标墨影
   function svg(theme) {
     var id = theme.code;
     var size = PATTERN_SIZE[theme.group] || PATTERN_SIZE.cloud;
     var patternBody = PATTERNS[theme.group] || PATTERNS.cloud;
     var accent = theme.accent || '#3f5f7a';
-    var out = '<svg class="book-art" viewBox="0 0 300 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    var out = '<svg class="book-art" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<defs>' +
       '<linearGradient id="pg-' + id + '" x1="0" y1="0" x2="1" y2="1">' +
       '<stop offset="0" stop-color="#faf4e6"/><stop offset=".5" stop-color="#f1e6cf"/><stop offset="1" stop-color="#e0cfae"/>' +
       '</linearGradient>' +
-      '<pattern id="bt-' + id + '" width="32" height="410" patternUnits="userSpaceOnUse">' +
-      '<path d="M16 0 V410" stroke="#8a6a3f" stroke-opacity=".1" stroke-width="1"/>' +
+      '<pattern id="bt-' + id + '" width="32" height="270" patternUnits="userSpaceOnUse">' +
+      '<path d="M16 0 V270" stroke="#8a6a3f" stroke-opacity=".1" stroke-width="1"/>' +
       '</pattern>' +
       '<pattern id="pt-' + id + '" width="' + size[0] + '" height="' + size[1] + '" patternUnits="userSpaceOnUse">' + patternBody + '</pattern>' +
       '</defs>' +
-      '<rect width="300" height="410" fill="url(#pg-' + id + ')"/>' +
-      '<rect width="300" height="410" fill="url(#bt-' + id + ')"/>' +
-      '<rect width="300" height="410" fill="url(#pt-' + id + ')"/>' +
+      '<rect width="480" height="270" fill="url(#pg-' + id + ')"/>' +
+      '<rect width="480" height="270" fill="url(#bt-' + id + ')"/>' +
+      '<rect width="480" height="270" fill="url(#pt-' + id + ')"/>' +
       '<g stroke="#9b7a4a" stroke-opacity=".1" stroke-width=".8" fill="none">' +
-      '<path d="M12 44 C 40 40 60 52 92 46"/><path d="M180 222 C 210 218 232 228 266 224"/>' +
-      '<path d="M24 150 C 54 144 76 154 108 148"/><path d="M168 196 C 200 192 226 200 262 194"/>' +
+      '<path d="M20 58 C 70 50 120 62 170 56"/><path d="M170 206 C 230 198 280 210 340 204"/>' +
+      '<path d="M40 132 C 90 124 140 136 190 130"/><path d="M300 120 C 350 112 400 124 452 118"/>' +
       '</g>' +
-      '<rect x="16" y="16" width="268" height="378" rx="2" fill="none" stroke="#8a6a3f" stroke-opacity=".45"/>' +
-      '<rect x="21" y="21" width="258" height="368" fill="none" stroke="#8a6a3f" stroke-opacity=".25"/>' +
-      '<text x="34" y="360" font-size="188" font-weight="700" font-family="Songti SC, Noto Serif CJK SC, SimSun, serif" fill="var(--accent)" fill-opacity=".07">' + theme.abbr + '</text>' +
+      '<rect x="12" y="12" width="456" height="246" rx="2" fill="none" stroke="#8a6a3f" stroke-opacity=".45"/>' +
+      '<rect x="17" y="17" width="446" height="236" fill="none" stroke="#8a6a3f" stroke-opacity=".25"/>' +
+      '<text x="30" y="236" font-size="150" font-weight="700" font-family="Songti SC, Noto Serif CJK SC, SimSun, serif" fill="var(--accent)" fill-opacity=".06">' + theme.abbr + '</text>' +
       '<g fill="#5f6b63" fill-opacity=".13">' +
-      '<path d="M0 322 L48 284 L84 304 L126 262 L168 302 L208 276 L252 310 L300 286 L300 410 L0 410 Z"/>' +
+      '<path d="M0 214 L76 188 L134 200 L200 174 L268 198 L332 182 L402 204 L480 190 L480 270 L0 270 Z"/>' +
       '</g>' +
-      theme.motif +
-      '<g fill="var(--accent)" fill-opacity=".68" font-size="10" font-family="Songti SC, Noto Serif CJK SC, SimSun, serif" text-anchor="middle">' +
-      verticalName(theme.name) +
-      '</g>' +
+      '<g transform="translate(248 -22) scale(0.76)">' + theme.motif + '</g>' +
       '</svg>';
     // 美术层内部统一用 --accent/--wash 占位，这里按省份主色直接落色，避免依赖外部 CSS 变量
     return out.replace(/var\(--accent\)/g, accent).replace(/var\(--wash\)/g, theme.wash || accent);
   }
 
-  // 省份登记表（地标视窗 300x410，剪影集中在 y 236~352，避开标题与底部题量）
+  // 省份登记表（地标原始视窗 300x410，剪影集中在 y 236~352；绘制时整体缩放平移到 16:9 封面右侧）
   /* __PROVINCES__ */
   // 北京：天坛祈年殿
   add('北京', '京', '#8c2f2a', 'cloud', '<g fill="var(--accent)" fill-opacity=".5">' +
