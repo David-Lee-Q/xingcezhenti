@@ -373,7 +373,7 @@
   left: 0;
   top: 0;
   transform-origin: 0 0;
-  perspective: 1200px;
+  perspective: 1800px;
   will-change: transform;
   backface-visibility: hidden;
 }
@@ -482,10 +482,42 @@
   will-change: opacity;
 }
 
-.book-open-flap {
+/* 翻页纸张：封面打开后纸张从右向左翻过，露出内页 */
+.book-open-leaf {
   position: absolute;
   inset: 0;
   z-index: 1;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  border-radius: 3px 8px 8px 3px;
+  background:
+    repeating-linear-gradient(180deg, rgba(124, 102, 68, .13) 0 1px, rgba(0, 0, 0, 0) 1px 5px),
+    linear-gradient(90deg, #e3d8c0 0%, #fbf8f0 16%, #f4eddf 58%, #ded2b8 100%);
+  box-shadow: inset 3px 0 6px rgba(96, 70, 34, .26), 0 2px 8px rgba(24, 34, 62, .16);
+}
+
+.book-open-leaf::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(96, 70, 34, .18), rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, .3) 48%, rgba(124, 96, 54, .12) 86%, rgba(96, 70, 34, .22));
+  pointer-events: none;
+}
+
+.book-open-leaf::after {
+  content: "";
+  position: absolute;
+  inset: 7% 8%;
+  border: 1px solid rgba(138, 106, 63, .18);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.book-open-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   transform-origin: left center;
   backface-visibility: hidden;
   will-change: transform, opacity;

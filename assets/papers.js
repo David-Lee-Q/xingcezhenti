@@ -177,6 +177,8 @@
       '<div class="book-open-dim"></div>' +
       '<div class="book-open-stage">' +
         '<div class="book-open-page"><div class="book-open-shade"></div></div>' +
+        '<div class="book-open-leaf leaf-a"></div>' +
+        '<div class="book-open-leaf leaf-b"></div>' +
         '<div class="book-open-flap"></div>' +
       '</div>' +
       '<div class="book-open-paper">' +
@@ -191,6 +193,8 @@
 
     var stage = overlay.querySelector('.book-open-stage');
     var flap = overlay.querySelector('.book-open-flap');
+    var leafA = overlay.querySelector('.leaf-a');
+    var leafB = overlay.querySelector('.leaf-b');
     var shade = overlay.querySelector('.book-open-shade');
     var paper = overlay.querySelector('.book-open-paper');
     var veil = overlay.querySelector('.book-open-veil');
@@ -225,35 +229,46 @@
         { transform: 'rotateY(-128deg)', opacity: 0, offset: 1 }
       ], { duration: 360, easing: 'cubic-bezier(.36,.08,.22,1)', fill: 'forwards' });
 
+      // 翻书页：连续两张纸页绕书脊翻过，带轻微错开节奏
+      function flipLeaf(el, delay, duration) {
+        el.animate([
+          { transform: 'rotateY(0deg)', opacity: 1, offset: 0 },
+          { transform: 'rotateY(-96deg)', opacity: 1, offset: .7 },
+          { transform: 'rotateY(-168deg)', opacity: 1, offset: 1 }
+        ], { duration: duration, delay: delay, easing: 'cubic-bezier(.38,.06,.26,1)', fill: 'both' });
+      }
+      flipLeaf(leafA, 130, 360);
+      flipLeaf(leafB, 215, 370);
+
       shade.animate([
         { opacity: 0 },
-        { opacity: .42, offset: .5 },
+        { opacity: .46, offset: .45 },
         { opacity: 0 }
-      ], { duration: 340, easing: 'ease-out', fill: 'both' });
+      ], { duration: 520, delay: 100, easing: 'ease-out', fill: 'both' });
 
       // 书页由小到大铺满屏幕
       stage.animate([
         { transform: startT },
         { transform: endT }
-      ], { duration: 500, delay: 150, easing: 'cubic-bezier(.3,.62,.18,1)', fill: 'forwards' });
+      ], { duration: 520, delay: 220, easing: 'cubic-bezier(.3,.62,.18,1)', fill: 'forwards' });
 
       // 整屏试卷内容同步淡入（静态图层，只动 opacity）
       paper.animate([
         { opacity: 0 },
         { opacity: 1, offset: .6 },
         { opacity: 1 }
-      ], { duration: 420, delay: 240, easing: 'ease-out', fill: 'both' });
+      ], { duration: 400, delay: 370, easing: 'ease-out', fill: 'both' });
 
       veil.animate([
         { opacity: 0 },
         { opacity: 1 }
-      ], { duration: 120, delay: 560, easing: 'ease-in', fill: 'both' });
+      ], { duration: 120, delay: 650, easing: 'ease-in', fill: 'both' });
     });
 
     window.setTimeout(function () {
       try { sessionStorage.setItem('zhijin:exam-enter', '1'); } catch (err) {}
       window.location.href = href;
-    }, 700);
+    }, 800);
   }
 
   window.addEventListener('pageshow', function (event) {
