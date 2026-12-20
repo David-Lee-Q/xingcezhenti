@@ -71,15 +71,24 @@ for (const mod of catalog.modules) {
 catalog.total = catalog.modules.reduce((sum, m) => sum + m.total, 0);
 catalog.generatedAt = new Date().toISOString();
 
+const PROVINCE_NAMES = ['内蒙古', '黑龙江', '新疆', '西藏', '宁夏', '广西', '北京', '天津', '上海', '重庆', '河北', '山西', '辽宁', '吉林', '江苏', '浙江', '安徽', '福建', '江西', '山东', '河南', '湖北', '湖南', '广东', '海南', '四川', '贵州', '云南', '陕西', '甘肃', '青海'];
+
 function deriveMeta(exam, fallback) {
-  const ym = /^(\d{4})年/.exec(String(exam || ''));
-  let region = fallback.region || '';
+  const text = String(exam || '');
+  const ym = /^(\d{4})年/.exec(text);
+  // 地区优先从卷名解析：原始来源的地区字段是分组批次，常把多省联考卷归到同一个省
+  let region = '';
+  if (/深圳市考|深圳/.test(text)) region = '深圳市考';
+  else if (/国家公务员|国考/.test(text)) region = '国考';
+  else region = PROVINCE_NAMES.find((name) => text.includes(name)) || '';
   if (!region) {
-    const m = /^(\d{4})年(.+?)(?:公务员|事业单位|录用考试|省考|区考|联考)/.exec(String(exam || ''));
-    if (m) {
-      region = m[2].replace(/自治区|省|市考|市|区考|区|兵团/g, '').trim();
-      if (region === '国家') region = '国考';
-      if (/新疆/.test(String(exam)) && /兵团/.test(String(exam))) region = '新疆兵团';
+    region = fallback.region || '';
+    if (!region) {
+      const m = /^(\d{4})年(.+?)(?:公务员|事业单位|录用考试|省考|区考|联考)/.exec(text);
+      if (m) {
+        region = m[2].replace(/自治区|省|市考|市|区考|区|兵团/g, '').trim();
+        if (region === '国家') region = '国考';
+      }
     }
   }
   return { year: Number(fallback.year) || (ym ? Number(ym[1]) : 0), region: region || '全国' };
