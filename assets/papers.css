@@ -140,11 +140,12 @@ body {
 .book:hover { transform: translateY(-6px); }
 
 .book-cover {
-  display: block;
+  display: flex;
+  flex-direction: column;
   position: relative;
   aspect-ratio: 3 / 4.1;
   border-radius: 14px;
-  padding: 16px 14px 46px 22px;
+  padding: 16px 16px 46px 24px;
   overflow: hidden;
   color: #fff;
   background: linear-gradient(155deg, var(--c1), var(--c2));
@@ -171,6 +172,7 @@ body {
 }
 
 .book-year {
+  align-self: flex-start;
   display: inline-block;
   padding: 2px 8px;
   border-radius: 6px;
@@ -181,10 +183,14 @@ body {
 
 .book-title {
   position: relative;
-  margin: 12px 0 0;
-  font-size: 13.5px;
+  margin: auto 0;
+  padding: 8px 2px;
+  font-size: 16.5px;
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: .01em;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(6, 18, 48, .28);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -253,8 +259,8 @@ body {
 
 @media (max-width: 640px) {
   body { padding: 14px 14px 48px; }
-  .book-cover { padding: 13px 11px 40px 18px; }
-  .book-title { font-size: 12.5px; }
+  .book-cover { padding: 13px 13px 40px 19px; }
+  .book-title { font-size: 14.5px; }
   .book-meta { left: 18px; right: 11px; font-size: 9.5px; }
 }
 
