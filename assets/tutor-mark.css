@@ -1,0 +1,86 @@
+/* 小津老师悬浮入口：AI 立体字标与科技感质感（叠加在 index-_0CemU4h.css 之上） */
+
+/* AI 字标：渐变立体块 + 高光斜切 */
+.ai-mark {
+  position: relative;
+  display: inline-flex;
+  width: 30px;
+  height: 22px;
+  border-radius: 7px;
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 6px 14px rgba(37, 72, 180, .34), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -8px 12px rgba(4, 16, 52, .38);
+  transform: translateZ(0);
+}
+.ai-mark > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1px rgba(5, 18, 52, .45));
+}
+.ai-mark::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -30%;
+  width: 58%;
+  height: 180%;
+  transform: rotate(18deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+/* 悬浮按钮：玻璃 + 立体层叠阴影 + 渐变描边 */
+.tutor-launcher {
+  background: linear-gradient(160deg, #ffffffd9, #eef3ffd1 62%, #e4edffe0);
+  border: 1px solid #fffffff2;
+  box-shadow: 0 18px 42px #1f3a7a2b, 0 4px 10px #1f3a7a1f, inset 0 1px 0 #fff, inset 0 -14px 22px #3f6bff12;
+}
+.tutor-launcher::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 40%);
+}
+.tutor-launcher::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s ease;
+  background: linear-gradient(135deg, #7fb0ff66, #ffffff00 42%, #39d0ff55);
+  mix-blend-mode: screen;
+}
+.tutor-launcher:hover::after {
+  opacity: 1;
+}
+.tutor-launcher:hover {
+  transform: translateY(-4px) scale(1.012);
+  box-shadow: 0 24px 48px #2450c040, 0 6px 14px #2450c02a, inset 0 1px 0 #fff, 0 0 0 1px #7fb0ff40;
+}
+.tutor-launcher:active {
+  transform: translateY(-1px) scale(.995);
+}
+
+/* 头像加一圈冷色光环，强化科技感 */
+.launcher-avatar {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffffffb3, 0 6px 14px #2a4a9e33, 0 0 12px #5f8bff3d;
+}
+
+@media (max-width: 1024px) {
+  .tutor-launcher > .ai-mark {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-launcher,
+  .tutor-launcher::after {
+    transition: none;
+  }
+}
