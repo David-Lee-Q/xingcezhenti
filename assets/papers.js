@@ -153,7 +153,7 @@
 
   var opening = false;
 
-  // 开卷入场：封面翻开 → 试卷由小到大铺满屏幕 → 进入考场页
+  // 开卷入场：封面轻翻 → 书页由小到大铺满屏幕（只动画 transform/opacity）→ 进入考场
   function openBook(link, href) {
     if (opening) return;
     var cover = link.querySelector('.book-cover');
@@ -176,22 +176,32 @@
     overlay.innerHTML =
       '<div class="book-open-dim"></div>' +
       '<div class="book-open-stage">' +
-        '<div class="book-open-page">' +
-          '<div class="book-open-paper">' +
-            '<span class="bo-kicker">知津 · 套卷模考</span>' +
-            '<strong class="bo-title">' + esc(titleEl ? titleEl.textContent : '') + '</strong>' +
-            '<span class="bo-meta">' + esc(((yearEl ? yearEl.textContent : '') + ' · ' + (metaEl ? metaEl.textContent : '')).replace(/\s+/g, ' ').trim()) + '</span>' +
-            '<div class="bo-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-            '<span class="bo-stamp">开卷</span>' +
-          '</div>' +
-          '<div class="book-open-shade"></div>' +
-        '</div>' +
+        '<div class="book-open-page"><div class="book-open-shade"></div></div>' +
         '<div class="book-open-flap"></div>' +
+      '</div>' +
+      '<div class="book-open-paper">' +
+        '<span class="bo-kicker">知津 · 套卷模考</span>' +
+        '<strong class="bo-title">' + esc(titleEl ? titleEl.textContent : '') + '</strong>' +
+        '<span class="bo-meta">' + esc(((yearEl ? yearEl.textContent : '') + ' · ' + (metaEl ? metaEl.textContent : '')).replace(/\s+/g, ' ').trim()) + '</span>' +
+        '<div class="bo-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+        '<span class="bo-stamp">开卷</span>' +
       '</div>' +
       '<div class="book-open-veil"></div>';
     document.body.appendChild(overlay);
 
+    var stage = overlay.querySelector('.book-open-stage');
     var flap = overlay.querySelector('.book-open-flap');
+    var shade = overlay.querySelector('.book-open-shade');
+    var paper = overlay.querySelector('.book-open-paper');
+    var veil = overlay.querySelector('.book-open-veil');
+    var dim = overlay.querySelector('.book-open-dim');
+
+    // 小尺寸舞台：先按书本实际大小布局，放大时由合成层缩放，避免整屏图层反复重绘
+    stage.style.width = rect.width + 'px';
+    stage.style.height = rect.height + 'px';
+    var startT = 'translate3d(' + rect.left + 'px,' + rect.top + 'px,0) scale(1,1)';
+    stage.style.transform = startT;
+
     // 继承封面主题变量（朱印、底纹依赖 --accent 等）
     var themeStyle = link.getAttribute('style');
     if (themeStyle) flap.setAttribute('style', themeStyle);
@@ -200,64 +210,50 @@
     if (mask) mask.parentNode.removeChild(mask);
     flap.appendChild(coverClone);
 
-    var stage = overlay.querySelector('.book-open-stage');
-    var paper = overlay.querySelector('.book-open-paper');
-    var shade = overlay.querySelector('.book-open-shade');
-    var veil = overlay.querySelector('.book-open-veil');
-
-    var sx = rect.width / vw;
-    var sy = rect.height / vh;
-    // 中间关键帧：先等比放大到高度铺满，再横向展开到整屏
-    var midW = Math.min(vw, rect.width * (vh / rect.height));
-    var midLeft = Math.max(0, Math.min(vw - midW, rect.left + rect.width / 2 - midW / 2));
-    var startT = 'translate(' + rect.left + 'px,' + rect.top + 'px) scale(' + sx + ',' + sy + ')';
-    var midT = 'translate(' + midLeft + 'px,0px) scale(' + (midW / vw) + ',1)';
-    var endT = 'translate(0px,0px) scale(1,1)';
-
-    stage.style.transform = startT;
-    paper.style.opacity = '0';
-    shade.style.opacity = '0';
-
-    var flip = 40;
-    var expand = 420;
-    var nav = 1080;
+    var endT = 'translate3d(0,0,0) scale(' + (vw / rect.width) + ',' + (vh / rect.height) + ')';
 
     requestAnimationFrame(function () {
-      overlay.classList.add('on');
+      dim.animate([
+        { opacity: 0 },
+        { opacity: 1 }
+      ], { duration: 280, easing: 'ease-out', fill: 'both' });
 
+      // 封面绕书脊翻开并淡出，露出内页
       flap.animate([
-        { transform: 'rotateY(0deg)' },
-        { transform: 'rotateY(-158deg)' }
-      ], { duration: 520, delay: flip, easing: 'cubic-bezier(.32,.72,.24,1)', fill: 'forwards' });
+        { transform: 'rotateY(0deg)', opacity: 1, offset: 0 },
+        { transform: 'rotateY(-112deg)', opacity: 1, offset: .72 },
+        { transform: 'rotateY(-128deg)', opacity: 0, offset: 1 }
+      ], { duration: 360, easing: 'cubic-bezier(.36,.08,.22,1)', fill: 'forwards' });
 
       shade.animate([
-        { opacity: 0, offset: 0 },
-        { opacity: .85, offset: .35 },
-        { opacity: 0, offset: 1 }
-      ], { duration: 620, delay: flip, easing: 'ease-out', fill: 'forwards' });
+        { opacity: 0 },
+        { opacity: .42, offset: .5 },
+        { opacity: 0 }
+      ], { duration: 340, easing: 'ease-out', fill: 'both' });
 
-      paper.animate([
-        { opacity: 0, offset: 0 },
-        { opacity: 1, offset: .5 },
-        { opacity: 1, offset: 1 }
-      ], { duration: 520, delay: flip + 120, easing: 'ease-out', fill: 'forwards' });
-
+      // 书页由小到大铺满屏幕
       stage.animate([
-        { transform: startT, offset: 0 },
-        { transform: midT, offset: .55 },
-        { transform: endT, offset: 1 }
-      ], { duration: 660, delay: expand, easing: 'cubic-bezier(.22,.72,.22,1)', fill: 'forwards' });
+        { transform: startT },
+        { transform: endT }
+      ], { duration: 500, delay: 150, easing: 'cubic-bezier(.3,.62,.18,1)', fill: 'forwards' });
+
+      // 整屏试卷内容同步淡入（静态图层，只动 opacity）
+      paper.animate([
+        { opacity: 0 },
+        { opacity: 1, offset: .6 },
+        { opacity: 1 }
+      ], { duration: 420, delay: 240, easing: 'ease-out', fill: 'both' });
 
       veil.animate([
         { opacity: 0 },
         { opacity: 1 }
-      ], { duration: 220, delay: nav - 240, easing: 'ease-in', fill: 'forwards' });
+      ], { duration: 120, delay: 560, easing: 'ease-in', fill: 'both' });
     });
 
     window.setTimeout(function () {
       try { sessionStorage.setItem('zhijin:exam-enter', '1'); } catch (err) {}
       window.location.href = href;
-    }, nav);
+    }, 700);
   }
 
   window.addEventListener('pageshow', function (event) {

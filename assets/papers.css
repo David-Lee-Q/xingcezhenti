@@ -362,22 +362,20 @@
 .book-open-dim {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 44%, rgba(246, 249, 255, .32), rgba(20, 32, 64, .48));
+  background: radial-gradient(circle at 50% 44%, rgba(246, 249, 255, .28), rgba(20, 32, 64, .46));
   opacity: 0;
-  transition: opacity .3s ease;
+  will-change: opacity;
 }
 
-.book-open.on .book-open-dim { opacity: 1; }
-
+/* 小舞台：宽高由 JS 设为书本实际尺寸，放大时只做合成层 transform 缩放 */
 .book-open-stage {
   position: fixed;
   left: 0;
   top: 0;
-  width: 100vw;
-  height: 100vh;
   transform-origin: 0 0;
-  perspective: 1800px;
+  perspective: 1200px;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .book-open-page {
@@ -385,24 +383,26 @@
   inset: 0;
   overflow: hidden;
   border-radius: 4px 9px 9px 4px;
-  background: linear-gradient(160deg, #fbf8f0, #efe8d7);
-  box-shadow: 0 26px 64px rgba(12, 22, 52, .32), inset 0 0 0 1px rgba(122, 96, 58, .22);
+  background: linear-gradient(158deg, #fbf8f0, #efe8d7);
+  box-shadow: 0 6px 16px rgba(12, 22, 52, .22), inset 0 0 0 1px rgba(122, 96, 58, .22);
 }
 
 .book-open-page::after {
   content: "";
   position: absolute;
-  inset: clamp(10px, 2vh, 22px) clamp(10px, 1.6vw, 22px);
-  border: 1px solid rgba(138, 106, 63, .3);
-  box-shadow: inset 0 0 0 4px rgba(251, 248, 239, .5), inset 0 0 0 5px rgba(138, 106, 63, .16);
+  inset: 4%;
+  border: 1px solid rgba(138, 106, 63, .28);
+  box-shadow: inset 0 0 0 3px rgba(251, 248, 239, .5), inset 0 0 0 4px rgba(138, 106, 63, .14);
   border-radius: 2px;
   pointer-events: none;
   z-index: 2;
 }
 
+/* 整屏试卷内容：静态整屏图层，只淡入不缩放 */
 .book-open-paper {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -411,6 +411,8 @@
   background:
     repeating-linear-gradient(90deg, rgba(138, 106, 63, .045) 0 1px, rgba(0, 0, 0, 0) 1px 38px),
     linear-gradient(158deg, #fbf8ef, #f0e8d6);
+  opacity: 0;
+  will-change: opacity;
 }
 
 .book-open-paper .bo-kicker {
@@ -474,18 +476,19 @@
 .book-open-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(26, 18, 8, .55), rgba(26, 18, 8, .12) 32%, rgba(26, 18, 8, 0) 62%);
+  background: linear-gradient(90deg, rgba(26, 18, 8, .5), rgba(26, 18, 8, .1) 34%, rgba(26, 18, 8, 0) 64%);
   opacity: 0;
   pointer-events: none;
+  will-change: opacity;
 }
 
 .book-open-flap {
   position: absolute;
   inset: 0;
+  z-index: 1;
   transform-origin: left center;
   backface-visibility: hidden;
-  border-radius: 4px 9px 9px 4px;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
 .book-open-flap .book-cover {
@@ -501,7 +504,9 @@
 .book-open-veil {
   position: absolute;
   inset: 0;
+  z-index: 3;
   background: #eef2fb;
   opacity: 0;
   pointer-events: none;
+  will-change: opacity;
 }
