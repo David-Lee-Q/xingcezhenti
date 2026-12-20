@@ -1,0 +1,17 @@
+/* 答题卡：完整展示当前筛选下的全部题号，卡片内部滚动，避免整列被撑高 */
+.sheet-grid {
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 1181px) {
+  .sheet-grid {
+    max-height: 360px;
+  }
+}
+
+/* 列宽可收缩，避免最右一列被挤出可视区 */
+.sheet-number {
+  min-width: 0;
+}
