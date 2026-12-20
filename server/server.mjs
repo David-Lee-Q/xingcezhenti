@@ -61,32 +61,38 @@ function decrypt(raw) {
   return Buffer.concat([decipher.update(Buffer.from(raw.data, 'base64')), decipher.final()]).toString('utf8');
 }
 
-async function loadStore() {
-  if (cache) return cache;
-  let text = '';
-  try {
-    if (STORE_URL) {
-      const res = await fetch(STORE_URL, { cache: 'no-store' });
-      if (res.ok) {
-        const body = await res.text();
-        if (body.trim()) {
-          const raw = JSON.parse(body);
-          text = raw && raw.data ? decrypt(raw) : body;
-        }
-      }
-    } else {
-      text = await readFile(path.join(DATA_DIR, 'store.json'), 'utf8');
+async function fetchStoreText() {
+  if (!STORE_URL) {
+    try {
+      return await readFile(path.join(DATA_DIR, 'store.json'), 'utf8');
+    } catch (err) {
+      if (err.code === 'ENOENT') return '';
+      throw err;
     }
-  } catch (err) {
-    console.warn('[store] 读取失败，使用空库：', err.message);
   }
+  const res = await fetch(STORE_URL, { cache: 'no-store' });
+  // 新命名空间或首次写入前路径不存在，按空库处理
+  if (res.status === 404) return '';
+  if (!res.ok) throw new Error(`读取失败：HTTP ${res.status}`);
+  const body = await res.text();
+  if (!body.trim()) return '';
+  const raw = JSON.parse(body);
+  return raw && raw.data ? decrypt(raw) : body;
+}
+
+async function loadStore(force) {
+  if (cache && !force) return cache;
   try {
+    const text = await fetchStoreText();
     cache = text ? { ...EMPTY, ...JSON.parse(text) } : structuredClone(EMPTY);
-  } catch {
-    cache = structuredClone(EMPTY);
+  } catch (err) {
+    console.warn('[store] 读取失败，沿用内存数据：', err.message);
+    if (!cache) cache = structuredClone(EMPTY);
   }
   return cache;
 }
+
+let saveChain = Promise.resolve();
 
 function scheduleSave() {
   if (saveTimer) return;
@@ -96,14 +102,30 @@ function scheduleSave() {
   }, 800);
 }
 
+async function flushSave() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  return saveStore();
+}
+
 async function saveStore() {
+  // 按调用顺序串行写入，且快照取写入时刻的库内容
+  const run = saveChain.then(() => writeStore(), () => writeStore());
+  saveChain = run.catch(() => {});
+  return run;
+}
+
+async function writeStore() {
   const text = JSON.stringify(cache);
   if (STORE_URL) {
-    await fetch(STORE_URL, {
-      method: 'PUT',
+    const res = await fetch(STORE_URL, {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(encrypt(text))
     });
+    if (!res.ok) throw new Error(`写入失败：HTTP ${res.status}`);
   } else {
     await mkdir(DATA_DIR, { recursive: true });
     await writeFile(path.join(DATA_DIR, 'store.json'), text, 'utf8');
@@ -300,7 +322,9 @@ async function sendFile(res, file, req) {
 }
 
 async function handleApi(req, res, pathname) {
-  const store = await loadStore();
+  // 账号与学习数据可能落在不同实例上，相关接口先从共享存储取最新状态
+  const needsFresh = pathname.startsWith('/api/auth/') || pathname === '/api/state' || pathname === '/api/users';
+  const store = await loadStore(needsFresh);
 
   if (pathname === '/api/auth/register' && req.method === 'POST') {
     const body = await readBody(req);
@@ -323,6 +347,15 @@ async function handleApi(req, res, pathname) {
     store.users.push(user);
     store.states[user.id] = store.states[user.id] || {};
     const token = issueToken(store, user);
+    try {
+      await flushSave();
+    } catch (err) {
+      console.error('[store] 注册落盘失败：', err.message);
+      store.users = store.users.filter((u) => u.id !== user.id);
+      delete store.states[user.id];
+      delete store.tokens[token];
+      return sendJson(res, 503, { error: '账号保存失败，请稍后重试' });
+    }
     return sendJson(res, 200, { token, user: publicUser(user) });
   }
 
@@ -335,6 +368,13 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 401, { error: '账号或密码错误' });
     }
     const token = issueToken(store, user);
+    try {
+      await flushSave();
+    } catch (err) {
+      console.error('[store] 登录会话落盘失败：', err.message);
+      delete store.tokens[token];
+      return sendJson(res, 503, { error: '登录状态保存失败，请稍后重试' });
+    }
     return sendJson(res, 200, { token, user: publicUser(user) });
   }
 
@@ -342,7 +382,7 @@ async function handleApi(req, res, pathname) {
     const token = bearer(req);
     if (token) {
       delete store.tokens[token];
-      scheduleSave();
+      await flushSave().catch((err) => console.error('[store] 退出登录落盘失败：', err.message));
     }
     return sendJson(res, 200, { ok: true });
   }
@@ -364,11 +404,18 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 400, { error: '当前密码不正确' });
     }
     if (newPassword.length < 6) return sendJson(res, 400, { error: '新密码至少 6 位' });
+    const prevHash = user.passwordHash;
     user.passwordHash = await hashPassword(newPassword);
     Object.keys(store.tokens).forEach((key) => {
       if (store.tokens[key].userId === user.id && key !== token) delete store.tokens[key];
     });
-    scheduleSave();
+    try {
+      await flushSave();
+    } catch (err) {
+      console.error('[store] 修改密码落盘失败：', err.message);
+      user.passwordHash = prevHash;
+      return sendJson(res, 503, { error: '密码保存失败，请稍后重试' });
+    }
     return sendJson(res, 200, { ok: true });
   }
 
@@ -383,8 +430,16 @@ async function handleApi(req, res, pathname) {
     if (!user) return sendJson(res, 401, { error: '登录状态已失效，请重新登录' });
     const body = await readBody(req);
     if (body && typeof body.state === 'object' && body.state) {
+      const prev = store.states[user.id];
       store.states[user.id] = body.state;
-      scheduleSave();
+      try {
+        await flushSave();
+      } catch (err) {
+        console.error('[store] 学习数据落盘失败：', err.message);
+        if (prev === undefined) delete store.states[user.id];
+        else store.states[user.id] = prev;
+        return sendJson(res, 503, { error: '学习数据保存失败，请稍后重试' });
+      }
     }
     return sendJson(res, 200, { ok: true });
   }
