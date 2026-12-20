@@ -274,7 +274,8 @@
     els.progress.textContent = total ? '第 ' + (state.current + 1) + ' / ' + total + ' 题' : '第 — / — 题';
     els.answered.textContent = '已答 ' + answeredCount() + '/' + total;
     els.timer.textContent = fmtTime(state.elapsed);
-    els.submit.disabled = state.submitted || !total;
+    els.submit.disabled = !total;
+    els.submit.textContent = state.submitted ? '查看成绩' : '交卷';
     els.prev.disabled = state.current <= 0;
     els.next.disabled = state.current >= total - 1;
   }
@@ -661,7 +662,8 @@
     var tag = (event.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     if (!els.mask.hidden) {
-      if (event.key === 'Escape') closeModal();
+      // 开考须知与交卷确认不可用 Esc 关掉，避免未开考就丢失入口
+      if (event.key === 'Escape' && state.startedAt && !state.submitted) closeModal();
       return;
     }
     if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
