@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#eef2fb" />
+    <meta name="description" content="知津试卷库：按套卷浏览 72 套行测真题与其题目分布。" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
+    <title>试卷库 · 知津自习室</title>
+    <link rel="stylesheet" href="/assets/brand.css" />
+    <link rel="stylesheet" href="/assets/papers.css" />
+  </head>
+  <body>
+    <header class="paper-top">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/logo-256.png" alt="" /></span>
+        <span class="brand-text"><strong>知津自习室</strong><em>PAPER LIBRARY</em></span>
+      </a>
+      <a class="paper-back" href="/">返回自习室</a>
+    </header>
+
+    <main class="paper-wrap">
+      <section class="paper-headline">
+        <h1>按套卷浏览题库</h1>
+        <p id="paper-sub">正在统计试卷…</p>
+        <div class="paper-filters">
+          <input id="paper-search" type="search" placeholder="搜索试卷名，如 云南、2025 国考" aria-label="搜索试卷" />
+          <div class="paper-chips" id="paper-chips" role="group" aria-label="按模块筛选"></div>
+        </div>
+      </section>
+
+      <section id="paper-list" class="paper-list" aria-live="polite"></section>
+    </main>
+
+    <script src="/assets/papers.js" defer></script>
+  </body>
+</html>

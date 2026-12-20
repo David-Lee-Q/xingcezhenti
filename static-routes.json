@@ -1,9 +1,56 @@
 [
-  ["/", { "html": "index.html" }],
-  ["/index.html", { "html": "index.html" }],
-  ["/login", { "html": "login.html" }],
-  ["/login/", { "html": "login.html" }],
-  ["/admin", { "html": "admin.html" }],
-  ["/admin/", { "html": "admin.html" }],
-  ["/demo.mp4", { "file": "demo.mp4" }]
+  [
+    "/",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/index.html",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/login",
+    {
+      "html": "login.html"
+    }
+  ],
+  [
+    "/login/",
+    {
+      "html": "login.html"
+    }
+  ],
+  [
+    "/admin",
+    {
+      "html": "admin.html"
+    }
+  ],
+  [
+    "/admin/",
+    {
+      "html": "admin.html"
+    }
+  ],
+  [
+    "/demo.mp4",
+    {
+      "file": "demo.mp4"
+    }
+  ],
+  [
+    "/papers",
+    {
+      "html": "papers.html"
+    }
+  ],
+  [
+    "/papers/",
+    {
+      "html": "papers.html"
+    }
+  ]
 ]

@@ -69,7 +69,7 @@
         return firstVisible(document.querySelectorAll('.module-grid > *'));
       },
       title: '按章节刷题',
-      desc: '六大模块 8410 道真题，点开任意模块就按考点开刷，答完立即出解析。'
+      desc: '六大模块 3362 道去重真题，点开任意模块就按考点开刷，答完立即出解析。'
     },
     {
       find: function () {

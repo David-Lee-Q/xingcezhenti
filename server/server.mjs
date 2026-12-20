@@ -250,7 +250,9 @@ const PAGES = {
   '/login': 'login.html',
   '/login/': 'login.html',
   '/admin': 'admin.html',
-  '/admin/': 'admin.html'
+  '/admin/': 'admin.html',
+  '/papers': 'papers.html',
+  '/papers/': 'papers.html'
 };
 
 const DIRS = [
