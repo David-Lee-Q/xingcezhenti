@@ -76,7 +76,7 @@
 .papers-view .paper-shelf {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px 24px;
+  gap: 34px 26px;
 }
 
 @media (max-width: 1080px) {
@@ -91,66 +91,144 @@
   position: relative;
   display: block;
   width: 100%;
-  border-radius: 14px;
   text-decoration: none;
   color: inherit;
-  transition: transform .25s ease;
+  perspective: 1400px;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.papers-view .book:hover { transform: translateY(-6px); }
+.papers-view .book-shadow {
+  position: absolute;
+  left: 6px; right: -8px; bottom: -14px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(18, 32, 72, .38), rgba(18, 32, 72, .14) 58%, rgba(18, 32, 72, 0) 100%);
+  filter: blur(3px);
+  transition: transform .38s ease, opacity .38s ease;
+  pointer-events: none;
+}
+
+/* 立体书壳：左侧圆脊 + 压槽折线 + 右侧纸页厚度 + 落地阴影 */
+.papers-view .book-obj {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4.1;
+  transform-style: preserve-3d;
+  transform: rotateY(18deg) rotateX(2.6deg);
+  transform-origin: 50% 56%;
+  transition: transform .4s cubic-bezier(.2, .8, .25, 1.1);
+}
+
+.papers-view .book:hover .book-obj { transform: rotateY(3deg) rotateX(.6deg) translateY(-10px); }
+.papers-view .book:hover .book-shadow { transform: translateY(5px) scale(1.05); opacity: .72; }
+
+.papers-view .book-pages {
+  position: absolute;
+  top: 5px; bottom: -5px; left: 8px; right: -14px;
+  border-radius: 2px 6px 6px 2px;
+  background:
+    repeating-linear-gradient(180deg, rgba(116, 95, 62, .30) 0 1px, rgba(255, 255, 255, 0) 1px 4px),
+    linear-gradient(90deg, #c9bda2 0%, #f8f2e4 28%, #ece1cb 60%, #cfc3a9 100%);
+  box-shadow: 3px 4px 10px rgba(16, 28, 62, .30);
+}
 
 .papers-view .book-cover {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  position: relative;
-  aspect-ratio: 3 / 4.1;
-  border-radius: 14px;
-  padding: 16px 16px 46px 24px;
+  height: 100%;
+  padding: 14px 14px 44px 28px;
+  border-radius: 4px 9px 9px 4px;
   overflow: hidden;
-  color: #fff;
-  background: linear-gradient(155deg, var(--c1), var(--c2));
-  box-shadow: 0 16px 32px rgba(23, 39, 84, .22), inset 0 0 0 1px rgba(255, 255, 255, .18);
+  color: #2a2830;
+  background: linear-gradient(158deg, #f7f0de, #e2d1b0);
+  box-shadow:
+    inset 0 0 0 1px rgba(122, 96, 58, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .7),
+    inset -2px 0 4px rgba(90, 66, 34, .18);
 }
 
+/* 左侧圆脊 */
 .papers-view .book-cover::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
-  width: 10px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .3), rgba(255, 255, 255, .16));
+  width: 16px;
+  z-index: 4;
+  background: linear-gradient(90deg, rgba(96, 70, 34, .34), rgba(255, 255, 255, .36) 42%, rgba(120, 92, 54, .12) 62%, rgba(96, 70, 34, .34));
+  border-right: 1px solid rgba(96, 70, 34, .26);
+  box-shadow: 1px 0 0 rgba(255, 255, 255, .12);
 }
 
+/* 书脊压槽（封面与书脊之间的折线） */
 .papers-view .book-cover::after {
   content: "";
   position: absolute;
-  right: -30%;
-  bottom: -34%;
-  width: 150%;
-  height: 78%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 68%);
+  top: 0; bottom: 0; left: 15px;
+  width: 7px;
+  z-index: 4;
+  background: linear-gradient(90deg, rgba(90, 64, 30, .22), rgba(255, 255, 255, .2));
+  pointer-events: none;
+}
+
+.papers-view .book-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+}
+
+.papers-view .book-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, 0) 34%, rgba(120, 90, 50, .06) 70%, rgba(96, 72, 40, .2) 100%);
+}
+
+.papers-view .book-seal {
+  position: absolute;
+  top: 12px; right: 12px;
+  z-index: 4;
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border-radius: 5px;
+  background: #b23a2a;
+  color: #fff7ef;
+  font: 700 15px/1 "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+  box-shadow: 0 3px 8px rgba(130, 40, 26, .35), inset 0 0 0 1.5px rgba(255, 244, 232, .7);
 }
 
 .papers-view .book-year {
+  position: relative;
+  z-index: 2;
   align-self: flex-start;
   display: inline-block;
   padding: 2px 8px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, .22);
+  background: rgba(255, 252, 242, .55);
+  border: 1px solid rgba(178, 58, 42, .42);
+  color: #7c3326;
   font-size: 10.5px;
   letter-spacing: .06em;
 }
 
 .papers-view .book-title {
   position: relative;
+  z-index: 2;
   margin: auto 0;
   padding: 8px 2px;
-  font-size: 16.5px;
-  line-height: 1.5;
+  color: #2a2830;
+  font-size: 16px;
+  line-height: 1.52;
   font-weight: 700;
   letter-spacing: .01em;
   text-align: center;
-  text-shadow: 0 2px 8px rgba(6, 18, 48, .28);
+  text-shadow: 0 0 7px rgba(249, 243, 230, .88), 0 1px 0 rgba(255, 253, 246, .9);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -159,46 +237,67 @@
 
 .papers-view .book-meta {
   position: absolute;
-  left: 22px;
-  right: 14px;
-  bottom: 13px;
+  left: 26px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
   font-size: 10.5px;
-  color: rgba(255, 255, 255, .82);
+  color: rgba(74, 58, 38, .72);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
 
+.papers-view .book-spine-label {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  z-index: 5;
+  width: 10px;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 5px;
+  text-align: center;
+  color: rgba(86, 62, 32, .62);
+  pointer-events: none;
+}
+
 .papers-view .book-mask {
   position: absolute;
   inset: 0;
-  border-radius: 14px;
+  z-index: 6;
+  border-radius: 4px 9px 9px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 16px;
-  background: linear-gradient(160deg, rgba(18, 30, 62, .82), rgba(18, 30, 62, .9));
+  background: linear-gradient(160deg, rgba(16, 28, 58, .80), rgba(16, 28, 58, .90));
   opacity: 0;
-  transition: opacity .22s ease;
+  transition: opacity .24s ease;
   text-align: center;
+  color: #fff;
 }
 
 .papers-view .book:hover .book-mask,
 .papers-view .book:focus-visible .book-mask { opacity: 1; }
 
-.papers-view .book-mask small { color: rgba(255, 255, 255, .76); font-size: 10.5px; line-height: 1.5; }
+.papers-view .book-mask small { color: rgba(255, 255, 255, .76); font-size: 10px; line-height: 1.5; }
 
 .papers-view .book-start {
-  padding: 9px 20px;
+  padding: 8px 18px;
   border-radius: 999px;
   background: #fff;
-  color: #1c3f9e;
-  font-size: 12.5px;
+  color: #8c2b1e;
+  font-size: 12px;
   font-weight: 600;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, .26);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .28);
 }
 
 .papers-view .book:hover .book-start { transform: translateY(-1px); }
@@ -206,9 +305,14 @@
 .papers-view .paper-empty { padding: 56px 0; text-align: center; color: var(--paper-muted); font-size: 13px; }
 
 @media (max-width: 640px) {
-  .papers-view .book-cover { padding: 13px 13px 40px 19px; }
-  .papers-view .book-title { font-size: 14.5px; }
-  .papers-view .book-meta { left: 18px; right: 11px; font-size: 9.5px; }
+  .papers-view .book-cover { padding: 12px 11px 40px 23px; }
+  .papers-view .book-cover::before { width: 13px; }
+  .papers-view .book-cover::after { left: 12px; width: 6px; }
+  .papers-view .book-spine-label { left: 2px; width: 9px; font-size: 7px; letter-spacing: 4px; }
+  .papers-view .book-title { font-size: 14px; }
+  .papers-view .book-year { font-size: 9.5px; padding: 2px 6px; }
+  .papers-view .book-seal { top: 9px; right: 9px; width: 22px; height: 22px; font-size: 13px; }
+  .papers-view .book-meta { left: 21px; right: 10px; font-size: 9.5px; }
 }
 
 /* 书架翻页 */

@@ -14,17 +14,6 @@
     ['data', '资料分析']
   ];
 
-  // 封面配色按年份轮换，同一年视觉成组
-  var PALETTE = [
-    ['#3f6bff', '#1d3f9e'],
-    ['#5b74d6', '#2c3d86'],
-    ['#4a8fd8', '#1f4f86'],
-    ['#7c6ee0', '#3b2f8c'],
-    ['#3f8f8a', '#1d5551'],
-    ['#c06a5a', '#6f3227'],
-    ['#8a6bb5', '#43305f']
-  ];
-
   var PER_PAGE = 12;
   var state = { books: [], total: 0, year: 'all', region: 'all', keyword: '', page: 1, loaded: false, error: '' };
   var loadPromise = null;
@@ -43,10 +32,6 @@
       .replace(/《行测》题|《行测》试题|《行政职业能力测验》/g, '行测')
       .replace(/\s+/g, ' ')
       .trim();
-  }
-
-  function coverColor(book) {
-    return PALETTE[Math.abs(Number(book.year) || 0) % PALETTE.length];
   }
 
   function startUrl(exam, book) {
@@ -117,6 +102,16 @@
       '<button data-page="' + (state.page + 1) + '"' + (state.page === pages ? ' disabled' : '') + '>下一页</button>';
   }
 
+  function coverTheme(exam, book) {
+    var covers = window.ZhijinProvinceCovers;
+    if (covers) {
+      var theme = covers.resolve(exam, book);
+      theme.art = covers.svg(theme);
+      return theme;
+    }
+    return { shortName: book.region || '全国', abbr: '行', accent: '#3f5f7a', art: '', spine: (book.region || '全国') + '卷' };
+  }
+
   function render() {
     if (!els) return;
     var books = filtered();
@@ -135,16 +130,24 @@
 
     els.shelf.innerHTML = pageBooks.map(function (item) {
       var book = item.book;
-      var color = coverColor(book);
+      var theme = coverTheme(item.exam, book);
       var title = shortName(item.exam);
-      return '<a class="book" href="' + startUrl(item.exam, book) + '" style="--c1:' + color[0] + ';--c2:' + color[1] +
+      var spine = theme.spine || (theme.shortName + '卷');
+      return '<a class="book" href="' + startUrl(item.exam, book) + '" style="--accent:' + theme.accent +
         '" aria-label="' + esc(title) + '，开始刷题">' +
+        '<span class="book-shadow" aria-hidden="true"></span>' +
+        '<span class="book-obj">' +
+        '<span class="book-pages" aria-hidden="true"></span>' +
         '<span class="book-cover">' +
+        theme.art +
+        '<span class="book-sheen" aria-hidden="true"></span>' +
+        '<span class="book-spine-label" aria-hidden="true">' + esc(spine) + '</span>' +
         '<span class="book-year">' + esc(book.year || '—') + '</span>' +
+        '<span class="book-seal" aria-hidden="true">' + esc(theme.abbr) + '</span>' +
         '<span class="book-title">' + esc(title) + '</span>' +
         '<span class="book-meta"><span>' + esc(book.region || '全国') + '</span><span>' + book.total + ' 题</span></span>' +
         '<span class="book-mask"><span class="book-start">开始刷题</span><small>' + esc(moduleSummary(book)) + '</small></span>' +
-        '</span></a>';
+        '</span></span></a>';
     }).join('');
   }
 
