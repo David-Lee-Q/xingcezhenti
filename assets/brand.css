@@ -18,8 +18,16 @@
 }
 
 /* 侧边栏「套卷刷题」入口：结构与主导航项一致，仅跳转到试卷库 */
-.paper-nav-item {
+.paper-nav-item,
+a.nav-item {
   text-decoration: none;
+}
+
+/* 导航新增「套卷刷题」后，移动端底栏共 5 项 */
+@media (max-width: 760px) {
+  .mobile-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 /* 套卷模式：刷题页头部的当前试卷标识 */

@@ -245,14 +245,24 @@ function readBody(req) {
 }
 
 const PAGES = {
+  // 主应用四个栏目共用同一套外壳（左侧导航共享），各自有独立地址
   '/': 'index.html',
   '/index.html': 'index.html',
+  '/home': 'index.html',
+  '/home/': 'index.html',
+  '/practice': 'index.html',
+  '/practice/': 'index.html',
+  '/papers': 'index.html',
+  '/papers/': 'index.html',
+  '/stats': 'index.html',
+  '/stats/': 'index.html',
+  '/plan': 'index.html',
+  '/plan/': 'index.html',
   '/login': 'login.html',
   '/login/': 'login.html',
   '/admin': 'admin.html',
   '/admin/': 'admin.html',
-  '/papers': 'papers.html',
-  '/papers/': 'papers.html',
+  // 整卷模考保持独立全屏考场，不套主应用外壳
   '/exam': 'exam.html',
   '/exam/': 'exam.html'
 };

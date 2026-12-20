@@ -12,6 +12,66 @@
     }
   ],
   [
+    "/home",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/home/",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/practice",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/practice/",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/papers",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/papers/",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/stats",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/stats/",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/plan",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
+    "/plan/",
+    {
+      "html": "index.html"
+    }
+  ],
+  [
     "/login",
     {
       "html": "login.html"
@@ -39,18 +99,6 @@
     "/demo.mp4",
     {
       "file": "demo.mp4"
-    }
-  ],
-  [
-    "/papers",
-    {
-      "html": "papers.html"
-    }
-  ],
-  [
-    "/papers/",
-    {
-      "html": "papers.html"
     }
   ],
   [

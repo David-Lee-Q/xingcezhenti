@@ -15,6 +15,8 @@
   }
 
   if (readFlag()) return;
+  // 首用引导只针对学习首页的锚点，其他独立路由不弹出
+  if (!/^\/(home\/?)?$/.test(location.pathname)) return;
 
   /* ---------- 锚点 ---------- */
 
@@ -34,7 +36,7 @@
   }
 
   function navButton(text) {
-    var buttons = document.querySelectorAll('nav button');
+    var buttons = document.querySelectorAll('nav button, nav a.nav-item');
     var matched = [];
     for (var i = 0; i < buttons.length; i++) {
       if (buttons[i].textContent.trim().indexOf(text) === 0) matched.push(buttons[i]);
@@ -69,7 +71,7 @@
         return firstVisible(document.querySelectorAll('.module-grid > *'));
       },
       title: '按章节刷题',
-      desc: '六大模块 3362 道去重真题，点开任意模块就按考点开刷，答完立即出解析。'
+      desc: '六大模块 1.8 万道去重真题，点开任意模块就按考点开刷，答完立即出解析。'
     },
     {
       find: function () {

@@ -4,7 +4,7 @@
 set -eu
 rm -rf dist
 mkdir -p dist
-cp index.html login.html admin.html papers.html exam.html demo.mp4 dist/
+cp index.html login.html admin.html exam.html demo.mp4 dist/
 cp server/server.mjs dist/server.mjs
 cp static-routes.json run.sh package.json dist/
 # 按卷题目包：整卷模考按 key 读取，随题库现场生成（不入库）

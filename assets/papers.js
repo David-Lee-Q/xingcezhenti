@@ -1,7 +1,8 @@
 /**
- * 试卷库：电子图书馆式书架。
- * 数据来自 data/papers.index.json（每套卷的年份、地区、题量、模块分布与起始题），
- * 封面矩阵 + 年份/地区筛选 + 全局模糊搜索，悬停出现「开始刷题」。
+ * 套卷刷题（试卷库）：电子图书馆式书架。
+ * 作为主应用的一个视图挂载到 #view-root，与学习首页 / 章节刷题 / 数据中心 / 学习计划共用左侧导航；
+ * 数据来自 data/papers.index.json（每套卷的年份、地区、题量、模块分布与题目包 key），
+ * 封面矩阵 + 年份/地区筛选 + 模糊搜索，点击封面进入整卷模考页 /exam（全屏考场）。
  */
 (function () {
   var MODULE_ORDER = [
@@ -25,13 +26,9 @@
   ];
 
   var PER_PAGE = 12;
-  var state = { books: [], year: 'all', region: 'all', keyword: '', page: 1 };
-  var shelf = document.getElementById('paper-shelf');
-  var sub = document.getElementById('paper-sub');
-  var yearsEl = document.getElementById('paper-years');
-  var regionEl = document.getElementById('paper-region');
-  var searchEl = document.getElementById('paper-search');
-  var pagerEl = document.getElementById('paper-pager');
+  var state = { books: [], total: 0, year: 'all', region: 'all', keyword: '', page: 1, loaded: false, error: '' };
+  var loadPromise = null;
+  var els = null;
 
   function esc(text) {
     return String(text == null ? '' : text).replace(/[&<>"']/g, function (ch) {
@@ -75,13 +72,14 @@
   }
 
   function renderYears() {
+    if (!els) return;
     var years = [];
     state.books.forEach(function (item) {
       var y = String(item.book.year || '');
       if (y && years.indexOf(y) < 0) years.push(y);
     });
     years.sort(function (a, b) { return Number(b) - Number(a); });
-    yearsEl.innerHTML = [['all', '全部年份']].concat(years.map(function (y) { return [y, y + ' 年']; }))
+    els.years.innerHTML = [['all', '全部年份']].concat(years.map(function (y) { return [y, y + ' 年']; }))
       .map(function (item) {
         return '<button class="paper-chip ' + (state.year === item[0] ? 'active' : '') +
           '" data-year="' + esc(item[0]) + '">' + esc(item[1]) + '</button>';
@@ -89,42 +87,45 @@
   }
 
   function renderRegions() {
+    if (!els) return;
     var regions = [];
     state.books.forEach(function (item) {
       var r = item.book.region;
       if (r && regions.indexOf(r) < 0) regions.push(r);
     });
     regions.sort(function (a, b) { return a.localeCompare(b, 'zh'); });
-    regionEl.innerHTML = '<option value="all">全部地区</option>' + regions.map(function (r) {
+    els.region.innerHTML = '<option value="all">全部地区</option>' + regions.map(function (r) {
       return '<option value="' + esc(r) + '">' + esc(r) + '</option>';
     }).join('');
-    regionEl.value = state.region;
+    els.region.value = state.region;
   }
 
   function renderPager(total) {
+    if (!els) return;
     var pages = Math.max(1, Math.ceil(total / PER_PAGE));
     if (state.page > pages) state.page = pages;
     if (pages <= 1) {
-      pagerEl.innerHTML = total ? '<span class="pager-info">共 ' + total + ' 本</span>' : '';
+      els.pager.innerHTML = total ? '<span class="pager-info">共 ' + total + ' 本</span>' : '';
       return;
     }
     var buttons = '';
     for (var i = 1; i <= pages; i += 1) {
       buttons += '<button class="' + (i === state.page ? 'active' : '') + '" data-page="' + i + '">' + i + '</button>';
     }
-    pagerEl.innerHTML = '<button data-page="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + '>上一页</button>' +
+    els.pager.innerHTML = '<button data-page="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + '>上一页</button>' +
       buttons +
       '<button data-page="' + (state.page + 1) + '"' + (state.page === pages ? ' disabled' : '') + '>下一页</button>';
   }
 
   function render() {
+    if (!els) return;
     var books = filtered();
-    sub.textContent = '共 ' + state.books.length + ' 套试卷 · ' + (window.__PAPER_TOTAL__ || 0) +
+    els.sub.textContent = '共 ' + state.books.length + ' 套试卷 · ' + state.total +
       ' 道去重真题，当前书架 ' + books.length + ' 本（每页 ' + PER_PAGE + ' 本）';
 
     if (!books.length) {
-      shelf.innerHTML = '<p class="paper-empty">没有匹配的试卷，换个关键词、年份或地区试试。</p>';
-      pagerEl.innerHTML = '';
+      els.shelf.innerHTML = '<p class="paper-empty">没有匹配的试卷，换个关键词、年份或地区试试。</p>';
+      els.pager.innerHTML = '';
       return;
     }
 
@@ -132,7 +133,7 @@
     var start = (state.page - 1) * PER_PAGE;
     var pageBooks = books.slice(start, start + PER_PAGE);
 
-    shelf.innerHTML = pageBooks.map(function (item) {
+    els.shelf.innerHTML = pageBooks.map(function (item) {
       var book = item.book;
       var color = coverColor(book);
       var title = shortName(item.exam);
@@ -147,60 +148,122 @@
     }).join('');
   }
 
-  yearsEl.addEventListener('click', function (event) {
-    var chip = event.target.closest('.paper-chip');
-    if (!chip) return;
-    state.year = chip.getAttribute('data-year');
-    state.page = 1;
-    renderYears();
-    render();
-  });
-
-  regionEl.addEventListener('change', function () {
-    state.region = regionEl.value;
-    state.page = 1;
-    render();
-  });
-
-  pagerEl.addEventListener('click', function (event) {
-    var btn = event.target.closest('button[data-page]');
-    if (!btn || btn.disabled) return;
-    var target = Number(btn.getAttribute('data-page'));
-    if (!target) return;
-    state.page = target;
-    render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  searchEl.addEventListener('input', function () {
-    state.keyword = searchEl.value;
-    state.page = 1;
-    render();
-  });
-
-  fetch('/data/papers.index.json', { cache: 'force-cache' })
-    .then(function (res) {
-      if (!res.ok) throw new Error('试卷索引未生成');
-      return res.json();
-    })
-    .then(function (data) {
-      var books = [];
-      var total = 0;
-      Object.keys(data.papers || {}).forEach(function (exam) {
-        books.push({ exam: exam, book: data.papers[exam] });
-        total += data.papers[exam].total || 0;
+  function fetchBooks() {
+    if (loadPromise) return loadPromise;
+    loadPromise = fetch('/data/papers.index.json', { cache: 'force-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('试卷索引未生成');
+        return res.json();
+      })
+      .then(function (data) {
+        var books = [];
+        var total = 0;
+        Object.keys(data.papers || {}).forEach(function (exam) {
+          books.push({ exam: exam, book: data.papers[exam] });
+          total += data.papers[exam].total || 0;
+        });
+        books.sort(function (a, b) {
+          return (Number(b.book.year) - Number(a.book.year)) || a.exam.localeCompare(b.exam, 'zh');
+        });
+        state.books = books;
+        state.total = total;
+        state.loaded = true;
+        state.error = '';
+      })
+      .catch(function (err) {
+        state.error = err.message;
       });
-      books.sort(function (a, b) {
-        return (Number(b.book.year) - Number(a.book.year)) || a.exam.localeCompare(b.exam, 'zh');
-      });
-      state.books = books;
-      window.__PAPER_TOTAL__ = total;
+    return loadPromise;
+  }
+
+  function bind() {
+    els.years.addEventListener('click', function (event) {
+      var chip = event.target.closest('.paper-chip');
+      if (!chip) return;
+      state.year = chip.getAttribute('data-year');
+      state.page = 1;
+      renderYears();
+      render();
+    });
+
+    els.region.addEventListener('change', function () {
+      state.region = els.region.value;
+      state.page = 1;
+      render();
+    });
+
+    els.pager.addEventListener('click', function (event) {
+      var btn = event.target.closest('button[data-page]');
+      if (!btn || btn.disabled) return;
+      var target = Number(btn.getAttribute('data-page'));
+      if (!target) return;
+      state.page = target;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    els.search.addEventListener('input', function () {
+      state.keyword = els.search.value;
+      state.page = 1;
+      render();
+    });
+  }
+
+  function mount() {
+    var root = document.getElementById('view-root');
+    if (!root) return;
+
+    root.innerHTML =
+      '<div class="papers-view">' +
+      '<section class="paper-headline">' +
+      '<p id="paper-sub">正在整理书架…</p>' +
+      '<div class="paper-filters">' +
+      '<input id="paper-search" type="search" placeholder="搜索试卷名、年份或地区" aria-label="搜索试卷" value="' + esc(state.keyword) + '" />' +
+      '<label class="paper-select"><span>地区</span><select id="paper-region" aria-label="按地区筛选"><option value="all">全部地区</option></select></label>' +
+      '</div>' +
+      '<div class="paper-years" id="paper-years" role="group" aria-label="按年份筛选"></div>' +
+      '</section>' +
+      '<section id="paper-shelf" class="paper-shelf" aria-live="polite"></section>' +
+      '<nav id="paper-pager" class="paper-pager" aria-label="书架翻页"></nav>' +
+      '</div>';
+
+    els = {
+      sub: root.querySelector('#paper-sub'),
+      search: root.querySelector('#paper-search'),
+      region: root.querySelector('#paper-region'),
+      years: root.querySelector('#paper-years'),
+      shelf: root.querySelector('#paper-shelf'),
+      pager: root.querySelector('#paper-pager')
+    };
+    bind();
+
+    if (state.loaded) {
       renderYears();
       renderRegions();
       render();
-    })
-    .catch(function (err) {
-      sub.textContent = '书架加载失败：' + err.message;
-      shelf.innerHTML = '<p class="paper-empty">请先生成 data/papers.index.json。</p>';
+      return;
+    }
+
+    if (state.error) {
+      els.sub.textContent = '书架加载失败：' + state.error;
+      els.shelf.innerHTML = '<p class="paper-empty">请先生成 data/papers.index.json。</p>';
+      return;
+    }
+
+    els.sub.textContent = '正在整理书架…';
+    fetchBooks().then(function () {
+      // 加载期间用户可能已切到其他栏目，节点已脱离文档时不再绘制
+      if (!els || !els.shelf.isConnected) return;
+      if (state.error) {
+        els.sub.textContent = '书架加载失败：' + state.error;
+        els.shelf.innerHTML = '<p class="paper-empty">请先生成 data/papers.index.json。</p>';
+        return;
+      }
+      renderYears();
+      renderRegions();
+      render();
     });
+  }
+
+  window.ZhijinPapers = { mount: mount };
 })();
