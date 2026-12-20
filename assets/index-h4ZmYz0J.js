@@ -67,7 +67,7 @@
       <div class="module-progress"><span><i style="width:${w}%"></i></span><small>${l.answered?`已练 ${l.answered} 题 · 正确率 ${l.accuracy}%`:"开始第一组练习"}</small></div>
     </button>`}).join("");document.querySelector("#view-root").innerHTML=`<div class="home-layout">
     <div class="home-primary">
-      <section class="welcome-line reveal-item"><div><span class="date-pill">${new Intl.DateTimeFormat("zh-CN",{month:"long",day:"numeric",weekday:"long"}).format(new Date)}</span><h2>${e}，<span>备考人</span></h2><p>不追赶别人，只完成今天的这一小步。</p></div><div class="streak-pill">${o("flame",18)}<b>${Tt()}</b> 天连续学习</div></section>
+      <section class="welcome-line welcome-inline reveal-item"><div><h2>${e}，<span>备考人</span></h2><p>不追赶别人，只完成今天的这一小步。</p></div></section>
       <section class="daily-hero glass-card reveal-item" style="--delay:70ms">
         <div class="hero-glow"></div><div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
         <div class="hero-copy"><span class="eyebrow">${o("sparkles",15)} TODAY'S FOCUS</span><h2>今天，也向<br/>上岸靠近一点。</h2><p>从「${r.name}」继续，把零散时间变成真正的积累。</p><button class="primary-button light" data-action="continue-practice">${o("play",17)} 继续上次练习 <span>${r.name}</span></button></div>
@@ -82,7 +82,7 @@
       </section>
     </div>
     <aside class="home-aside">
-      <section class="glass-card agenda-card reveal-item" style="--delay:100ms"><div class="card-heading"><div><span class="section-kicker">TO DO</span><h3>今日安排</h3></div><button class="small-icon-button" data-action="add-task" aria-label="添加任务">${o("plus",18)}</button></div>
+      <section class="glass-card agenda-card reveal-item" style="--delay:100ms"><div class="agenda-greeting"><h2>${e}，<span>备考人</span></h2><p>不追赶别人，只完成今天的这一小步。</p></div><div class="card-heading"><div><span class="section-kicker">TO DO</span><h3>今日安排</h3></div><div class="agenda-head-actions"><span class="streak-pill">${o("flame",18)}<b>${Tt()}</b> 天连续学习</span><button class="small-icon-button" data-action="add-task" aria-label="添加任务">${o("plus",18)}</button></div></div>
         <div class="agenda-date"><b>${new Date().getDate()}</b><span>${new Intl.DateTimeFormat("zh-CN",{month:"long"}).format(new Date)}<small>${new Intl.DateTimeFormat("zh-CN",{weekday:"long"}).format(new Date)}</small></span><i>${c.filter(u=>!u.done).length} 项待完成</i></div>
         <div class="agenda-list">${c.length?c.slice(0,4).map(u=>Dt(u,!0)).join(""):W("calendar","今天还没有安排","添加一个小目标，开始学习吧。")}</div>
         <button class="secondary-button full" data-view="plan">查看完整计划 ${o("arrowRight",15)}</button>
