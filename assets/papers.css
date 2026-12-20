@@ -76,7 +76,7 @@
 .papers-view .paper-shelf {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 34px 26px;
+  gap: 40px 26px;
 }
 
 @media (max-width: 1080px) {
@@ -84,13 +84,14 @@
 }
 
 @media (max-width: 720px) {
-  .papers-view .paper-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .papers-view .paper-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
 }
 
 .papers-view .book {
   position: relative;
   display: block;
-  width: 100%;
+  width: 80%;
+  margin: 0 auto;
   text-decoration: none;
   color: inherit;
   perspective: 1400px;
