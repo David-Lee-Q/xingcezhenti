@@ -147,27 +147,30 @@ npm start
 
 ```text
 .
-├── index.html                 学习首页、刷题、数据、计划四个视图的入口
+├── index.html                 主应用外壳：/ 首页、/practice 章节刷题、/papers 套卷刷题、/stats 数据中心、/plan 学习计划
+├── exam.html                  整卷模考页（/exam，独立全屏考场）
 ├── login.html                 登录 / 注册页
 ├── admin.html                 运营端页面
 ├── assets/
-│   ├── index-h4ZmYz0J.js      主应用脚本（构建产物）
+│   ├── index-h4ZmYz0J.js      主应用脚本（构建产物，含前端路由）
 │   ├── index-_0CemU4h.css     主应用样式（构建产物）
+│   ├── papers.js / papers.css 套卷刷题视图（挂载到主应用外壳的书架）
+│   ├── exam.js / exam.css     整卷模考：整卷作答、答题卡、交卷出分、解析回看
 │   ├── account.js / account.css   个人中心、头像与改密
 │   ├── sync.js                云端记录同步（加载、切前台、网络恢复时拉取）
-│   ├── tour.js / tour.css     首用聚光灯引导
+│   ├── tour.js / tour.css     首用聚光灯引导（仅学习首页触发）
 │   ├── shot.js                截图辅助（带 ?shot= 参数时自动跳视图）
 │   ├── brand.css              品牌色与 Logo 尺寸适配
 │   ├── admin/                 运营端脚本、样式与凭据示例
 │   └── login-page/            登录页脚本、样式与背景图
 ├── server/server.mjs          同源 Node 服务端：鉴权、同步、运营端、静态资源
-├── data/                      题库 JSON（catalog + 六模块题目 + 试卷索引）
+├── data/                      题库 JSON（catalog + 六模块题目 + 试卷索引 + papers/ 按卷题目包）
 ├── 90-图片/                   题目图与公式图，按 /images/ 提供
 ├── 01-政治理论 … 06-资料分析   原始真题 Markdown（72 套卷，见下方题库索引）
 ├── scripts/
 │   ├── import-naoku.mjs       考公脑库 → 本项目 schema：转换、图片本地化、跨库去重
 │   ├── dedupe-questions.mjs   题库去重与目录 / 试卷索引重算
-│   ├── build-papers.mjs       按卷生成整卷题目包（构建时执行）
+│   ├── build-papers.mjs       按卷生成整卷题目包（产物提交在 data/papers/）
 │   └── pack-images.mjs        图片打包为单文件 images.pak
 ├── docs/
 │   ├── contest-post.md        作品说明帖正文
@@ -185,6 +188,7 @@ npm start
 # 1. 组装产物：dist/ 内含服务端、三个页面、assets、data、图片、视频
 sh build.sh
 
+# 页面路由：/ /home、/practice、/papers、/stats、/plan 共用主应用外壳，/exam 为独立考场，/login /admin 为独立页面
 # 2. 以 function-web 形态发布 dist/，启动脚本 run.sh，端口 8000
 #    静态目录 /assets/ /data/ /shots/ /images/ 由服务端与静态路由共同提供
 ```
@@ -219,7 +223,7 @@ sh build.sh
 
 - 同一道题常被多套试卷重复收录（qid 相同），已按 qid 合并，并保留 `sources` 记录它出现在哪些试卷，因此「17,972 道」与「卷内题次 3.5 万+」统计口径不同
 - 2019–2024 年数据来自考公脑库，2025–2026 年数据来自 ERRRC/xingcezhenti，两库交叉去重：同题干、同选项、同答案的题目只保留一条
-- 整卷模考的题目包按卷生成（`data/papers/<key>.json`，构建时由 [`scripts/build-papers.mjs`](scripts/build-papers.mjs) 产出），避免为一道题拉下整个模块题库
+- 整卷模考的题目包按卷生成（`data/papers/<key>.json`，由 [`scripts/build-papers.mjs`](scripts/build-papers.mjs) 产出并随仓库提交），避免为一道题拉下整个模块题库
 
 ## 数据来源
 
