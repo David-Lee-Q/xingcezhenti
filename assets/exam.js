@@ -243,9 +243,17 @@
   }
 
   function fail(message) {
-    els.question.innerHTML = '<div class="q-loading">' + esc(message) + '</div>';
+    document.body.classList.add('exam-failed');
+    els.question.innerHTML = '<div class="q-empty"><span class="q-empty-mark" aria-hidden="true">?</span><p>' +
+      esc(message) + '</p><a class="q-empty-link" href="/papers">前往试卷库</a></div>';
     els.name.textContent = '试卷加载失败';
+    els.meta.textContent = '';
+    els.structure.innerHTML = '';
+    els.sheet.innerHTML = '';
+    els.sheetCount.textContent = '';
     els.submit.disabled = true;
+    els.prev.disabled = true;
+    els.next.disabled = true;
   }
 
   /* ---------------- 渲染 ---------------- */
@@ -557,7 +565,7 @@
       '<div class="modal-facts">' +
       '<div class="modal-fact"><b>' + rate + '%</b><small>整卷正确率</small></div>' +
       '<div class="modal-fact"><b>' + right + '/' + total + '</b><small>答对题数</small></div>' +
-      '<div class="modal-fact"><b>' + answered + '/' + total + '</b><small>已作答题数</small></div>' +
+      '<div class="modal-fact"><b>' + answered + '/' + total + '</b><small>已作答</small></div>' +
       '</div>' +
       '<div class="modal-structure">' + rows + '</div>' +
       '<div class="modal-actions">' +

@@ -212,6 +212,52 @@ body.exam-body {
 
 .q-loading { padding: 40px 0; text-align: center; color: var(--muted); font-size: 13px; }
 
+/* 试卷加载失败 / 缺少参数时的引导态 */
+.q-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54vh;
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.q-empty p { margin: 0; max-width: 320px; line-height: 1.7; }
+.q-empty-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #eef3ff;
+  color: var(--blue);
+  font-size: 18px;
+  font-weight: 700;
+}
+.q-empty-link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 20px;
+  border-radius: 99px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 22px rgba(43, 86, 204, .24);
+  transition: .18s ease;
+}
+.q-empty-link:hover { background: var(--deep); }
+body.exam-failed .exam-rail,
+body.exam-failed .exam-sheet,
+body.exam-failed .q-nav,
+body.exam-failed .exam-status { display: none; }
+body.exam-failed .exam-main { grid-template-columns: minmax(0, 1fr); }
+
 .q-head {
   display: flex;
   align-items: center;
@@ -578,7 +624,26 @@ body.exam-body {
   .q-stem { font-size: 13.5px; }
   .q-option { padding: 10px 11px; font-size: 12.5px; }
   #exam-nav-hint { display: none; }
-  .modal-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .modal-fact { padding: 9px 6px; }
+  .modal-fact b { font-size: 15px; }
+  .modal-fact small { font-size: 9.5px; }
+  .exam-rail { flex-wrap: nowrap; gap: 8px; padding: 10px 12px; overflow: hidden; }
+  .exam-rail .rail-title { display: none; }
+  .exam-structure {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .exam-structure::-webkit-scrollbar { display: none; }
+  .exam-module { flex: 0 0 auto; padding: 7px 10px; gap: 6px; }
+  .exam-module > span { flex-direction: row; align-items: baseline; gap: 5px; }
+  .exam-module small { display: none; }
+  .exam-exit { flex: none; padding: 7px 10px; font-size: 10px; }
 }
 
 /* ---------------- 从书架开卷进入考场：整体由小到大淡入 ---------------- */

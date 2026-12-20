@@ -331,14 +331,67 @@
 
   /* ---------------- 协议链接 ---------------- */
 
-  ['#terms-link', '#privacy-link'].forEach(function (sel) {
+  /* ---------------- 协议 / 隐私弹层 ---------------- */
+
+  var docModal = $('#doc-modal');
+  var docTitle = $('#doc-modal-title');
+  var docBody = $('#doc-body');
+  var DOCS = {
+    '#terms-link': {
+      title: '服务协议',
+      items: [
+        '欢迎使用知津自习室。本服务提供行测真题练习、学习数据统计与备考计划管理等功能。',
+        '请妥善保管账号与密码，因个人保管不善导致的损失由账号本人承担。',
+        '题目与解析仅供学习参考，解析以原题为唯一事实源；如发现内容有误，欢迎反馈更正。',
+        '请勿利用本服务从事任何违法违规行为，或干扰服务的正常运行。',
+        '我们可能根据产品迭代调整功能，重大变更会在页面内提示。'
+      ]
+    },
+    '#privacy-link': {
+      title: '隐私政策',
+      items: [
+        '我们仅收集提供学习服务所必需的信息：手机号、姓名及你选填的组织/院系，用于登录与学习记录同步。',
+        '答题记录、收藏、学习计划等学习数据保存在你的设备上，登录后会同步至你的账号。',
+        '我们不会向第三方出售或共享你的个人信息，也不会将其用于与学习无关的用途。',
+        '你可以随时联系管理员查询、更正或删除你的账号数据。'
+      ]
+    }
+  };
+
+  function openDoc(doc) {
+    if (!docModal) return;
+    docTitle.textContent = doc.title;
+    docBody.innerHTML = doc.items.map(function (line) {
+      return '<p>' + line + '</p>';
+    }).join('');
+    docModal.hidden = false;
+    var close = $('#doc-close');
+    if (close) close.focus();
+  }
+
+  function closeDoc() {
+    if (docModal) docModal.hidden = true;
+  }
+
+  Object.keys(DOCS).forEach(function (sel) {
     var link = $(sel);
     if (!link) return;
     link.addEventListener('click', function (e) {
       e.preventDefault();
-      showAlert(loginAlert, '演示环境暂未接入协议页面，正式部署时会跳转到对应文档。', 'info');
+      openDoc(DOCS[sel]);
     });
   });
+
+  if (docModal) {
+    docModal.addEventListener('click', function (e) {
+      if (e.target === docModal) closeDoc();
+    });
+    var docClose = $('#doc-close');
+    if (docClose) docClose.addEventListener('click', closeDoc);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !docModal.hidden) closeDoc();
+    });
+  }
 
   /* ---------------- 初始化 ---------------- */
 

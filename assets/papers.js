@@ -27,6 +27,7 @@
 
   function shortName(exam) {
     return String(exam || '')
+      .replace(/（(\S*?)网友回忆版）/g, function (m, inner) { return inner ? '（' + inner + '）' : ''; })
       .replace(/（网友回忆版）/g, '')
       .replace(/公务员录用考试|录用考试|面向社会招录|公务员考试/g, '')
       .replace(/《行测》题|《行测》试题|《行政职业能力测验》/g, '行测')
@@ -94,12 +95,32 @@
       return;
     }
     var buttons = '';
-    for (var i = 1; i <= pages; i += 1) {
-      buttons += '<button class="' + (i === state.page ? 'active' : '') + '" data-page="' + i + '">' + i + '</button>';
+    var list = [];
+    if (pages <= 7) {
+      for (var p = 1; p <= pages; p += 1) list.push(p);
+    } else {
+      var set = [1, pages];
+      [-2, -1, 0, 1, 2].forEach(function (off) {
+        var v = state.page + off;
+        if (v >= 1 && v <= pages && set.indexOf(v) === -1) set.push(v);
+      });
+      set.sort(function (a, b) { return a - b; });
+      set.forEach(function (v, idx) {
+        if (idx && v - set[idx - 1] > 1) list.push('gap');
+        list.push(v);
+      });
     }
-    els.pager.innerHTML = '<button data-page="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + '>上一页</button>' +
+    list.forEach(function (v) {
+      if (v === 'gap') {
+        buttons += '<span class="pager-gap" aria-hidden="true">…</span>';
+        return;
+      }
+      buttons += '<button class="' + (v === state.page ? 'active' : '') + '" data-page="' + v + '"' +
+        (v === state.page ? ' aria-current="page"' : '') + '>' + v + '</button>';
+    });
+    els.pager.innerHTML = '<button data-page="' + (state.page - 1) + '" aria-label="上一页"' + (state.page === 1 ? ' disabled' : '') + '>‹</button>' +
       buttons +
-      '<button data-page="' + (state.page + 1) + '"' + (state.page === pages ? ' disabled' : '') + '>下一页</button>';
+      '<button data-page="' + (state.page + 1) + '" aria-label="下一页"' + (state.page === pages ? ' disabled' : '') + '>›</button>';
   }
 
   function coverTheme(exam, book) {
@@ -115,8 +136,8 @@
   function render() {
     if (!els) return;
     var books = filtered();
-    els.sub.textContent = '共 ' + state.books.length + ' 套试卷 · ' + state.total +
-      ' 道卷内题次，当前书架 ' + books.length + ' 本（每页 ' + PER_PAGE + ' 本）';
+    els.sub.textContent = '共 ' + state.books.length + ' 套试卷 · ' + Number(state.total).toLocaleString('en-US') +
+      ' 道题，按年份和地区筛选后开卷作答。';
 
     if (!books.length) {
       els.shelf.innerHTML = '<p class="paper-empty">没有匹配的试卷，换个关键词、年份或地区试试。</p>';
@@ -132,6 +153,10 @@
       var book = item.book;
       var theme = coverTheme(item.exam, book);
       var title = shortName(item.exam);
+      var yearPrefix = book.year ? String(book.year) : '';
+      var displayTitle = yearPrefix && title.indexOf(yearPrefix) === 0
+        ? (title.slice(yearPrefix.length).replace(/^年?\s*/, '') || title)
+        : title;
       var spine = theme.spine || (theme.shortName + '卷');
       return '<a class="book" href="' + startUrl(item.exam, book) + '" style="--accent:' + theme.accent +
         '" aria-label="' + esc(title) + '，开始刷题">' +
@@ -144,7 +169,7 @@
         '<span class="book-spine-label" aria-hidden="true">' + esc(spine) + '</span>' +
         '<span class="book-year">' + esc(book.year || '—') + '</span>' +
         '<span class="book-seal" aria-hidden="true">' + esc(theme.abbr) + '</span>' +
-        '<span class="book-title">' + esc(title) + '</span>' +
+        '<span class="book-title">' + esc(displayTitle) + '</span>' +
         '<span class="book-meta"><span>' + esc(book.region || '全国') + '</span><span>' + book.total + ' 题</span></span>' +
         '<span class="book-mask"><span class="book-start">开始刷题</span><small>' + esc(moduleSummary(book)) + '</small></span>' +
         '</span></span></a>';

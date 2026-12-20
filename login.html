@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
 <link rel="preload" as="image" href="/assets/login-page/bg-1.jpg" />
-<link rel="stylesheet" href="/assets/login-page/styles.css?v=20261219" />
+<link rel="stylesheet" href="/assets/login-page/styles.css?v=20261220a" />
 </head>
 <body>
   <!-- 背景层：6 张同主题实景图 + 遮罩 + 品牌光 -->
@@ -45,13 +45,13 @@
       <p class="intro-sub">按章节刷真题，答完立刻拿到 RIA++ 拆解；正确率、薄弱模块和今天的任务，都在同一处。</p>
 
       <ul class="values">
-        <li><span class="dot" aria-hidden="true"></span>六大模块 3362 道去重真题，覆盖 72 套试卷</li>
+        <li><span class="dot" aria-hidden="true"></span>六大模块 17,972 道去重真题，覆盖 354 套试卷</li>
         <li><span class="dot" aria-hidden="true"></span>官方解析蒸馏成五层推理，讲清为什么</li>
         <li><span class="dot" aria-hidden="true"></span>真实作答数据驱动评估与每日任务</li>
       </ul>
 
       <dl class="metrics">
-        <div><dt>3362</dt><dd>道真题</dd></div>
+        <div><dt>17,972</dt><dd>道真题</dd></div>
         <div><dt>6</dt><dd>大模块</dd></div>
         <div><dt>5</dt><dd>层解构</dd></div>
       </dl>
@@ -167,7 +167,7 @@
           </div>
           <h2 id="success-title">登录成功</h2>
           <p id="success-desc">正在为你准备自习室…</p>
-          <a class="submit submit-link" id="success-enter" href="https://37qlyf15q1tgshci5i8.traesite.cn" target="_blank" rel="noopener">
+          <a class="submit submit-link" id="success-enter" href="/">
             <span class="submit-label">进入自习室</span>
           </a>
         </div>
@@ -178,6 +178,14 @@
   </main>
 
   <a class="ops-entry" href="/admin">运营中台</a>
+
+  <div class="doc-modal" id="doc-modal" hidden role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+    <div class="doc-card">
+      <button type="button" class="doc-close" id="doc-close" aria-label="关闭">&times;</button>
+      <h2 id="doc-modal-title"></h2>
+      <div class="doc-body" id="doc-body"></div>
+    </div>
+  </div>
 
   <div class="dots" id="dots" aria-hidden="true"></div>
 
