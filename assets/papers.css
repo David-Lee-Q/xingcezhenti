@@ -15,7 +15,7 @@
 
 .papers-view .paper-headline p { margin: 0 0 10px; color: var(--paper-muted); font-size: 12.5px; }
 
-.papers-view .paper-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.papers-view .paper-filters { display: flex; flex-wrap: nowrap; gap: 10px; align-items: center; margin-bottom: 14px; }
 
 .papers-view #paper-search {
   flex: 1 1 300px;
@@ -33,6 +33,7 @@
 .papers-view #paper-search:focus { box-shadow: 0 0 0 3px rgba(63, 107, 255, .16), 0 8px 20px rgba(31, 58, 122, .1); }
 
 .papers-view .paper-select {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -71,6 +72,13 @@
 
 .papers-view .paper-chip:hover { background: #fff; color: var(--paper-blue); }
 .papers-view .paper-chip.active { background: var(--paper-blue); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(43, 86, 204, .28); }
+
+@media (max-width: 640px) {
+  .papers-view .paper-filters { flex-wrap: wrap; }
+  .papers-view #paper-search { flex: 1 1 100%; }
+  .papers-view .paper-select { flex: 1 1 0; min-width: 0; justify-content: space-between; }
+  .papers-view .paper-select select { max-width: 100%; min-width: 0; }
+}
 
 /* 书架矩阵：4 列 3 行 */
 .papers-view .paper-shelf {

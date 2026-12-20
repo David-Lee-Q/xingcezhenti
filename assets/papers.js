@@ -65,11 +65,10 @@
       if (y && years.indexOf(y) < 0) years.push(y);
     });
     years.sort(function (a, b) { return Number(b) - Number(a); });
-    els.years.innerHTML = [['all', '全部年份']].concat(years.map(function (y) { return [y, y + ' 年']; }))
-      .map(function (item) {
-        return '<button class="paper-chip ' + (state.year === item[0] ? 'active' : '') +
-          '" data-year="' + esc(item[0]) + '">' + esc(item[1]) + '</button>';
-      }).join('');
+    els.year.innerHTML = '<option value="all">全部年份</option>' + years.map(function (y) {
+      return '<option value="' + esc(y) + '">' + esc(y) + ' 年</option>';
+    }).join('');
+    els.year.value = state.year;
   }
 
   function renderRegions() {
@@ -333,12 +332,9 @@
   }
 
   function bind() {
-    els.years.addEventListener('click', function (event) {
-      var chip = event.target.closest('.paper-chip');
-      if (!chip) return;
-      state.year = chip.getAttribute('data-year');
+    els.year.addEventListener('change', function () {
+      state.year = els.year.value;
       state.page = 1;
-      renderYears();
       render();
     });
 
@@ -385,9 +381,9 @@
       '<p id="paper-sub">正在整理书架…</p>' +
       '<div class="paper-filters">' +
       '<input id="paper-search" type="search" placeholder="搜索试卷名、年份或地区" aria-label="搜索试卷" value="' + esc(state.keyword) + '" />' +
+      '<label class="paper-select"><span>年份</span><select id="paper-year" aria-label="按年份筛选"><option value="all">全部年份</option></select></label>' +
       '<label class="paper-select"><span>地区</span><select id="paper-region" aria-label="按地区筛选"><option value="all">全部地区</option></select></label>' +
       '</div>' +
-      '<div class="paper-years" id="paper-years" role="group" aria-label="按年份筛选"></div>' +
       '</section>' +
       '<section id="paper-shelf" class="paper-shelf" aria-live="polite"></section>' +
       '<nav id="paper-pager" class="paper-pager" aria-label="书架翻页"></nav>' +
@@ -397,7 +393,7 @@
       sub: root.querySelector('#paper-sub'),
       search: root.querySelector('#paper-search'),
       region: root.querySelector('#paper-region'),
-      years: root.querySelector('#paper-years'),
+      year: root.querySelector('#paper-year'),
       shelf: root.querySelector('#paper-shelf'),
       pager: root.querySelector('#paper-pager')
     };
