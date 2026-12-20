@@ -252,7 +252,9 @@ const PAGES = {
   '/admin': 'admin.html',
   '/admin/': 'admin.html',
   '/papers': 'papers.html',
-  '/papers/': 'papers.html'
+  '/papers/': 'papers.html',
+  '/exam': 'exam.html',
+  '/exam/': 'exam.html'
 };
 
 const DIRS = [

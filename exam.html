@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#eef2fb" />
+    <meta name="description" content="知津套卷模考：按真实试卷顺序整卷作答，题量与真实考试一致。" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
+    <title>套卷模考 · 知津自习室</title>
+    <link rel="stylesheet" href="/assets/brand.css" />
+    <link rel="stylesheet" href="/assets/exam.css?v=20261220a" />
+  </head>
+  <body class="exam-body">
+    <header class="exam-top">
+      <a class="brand exam-brand" href="/papers">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text"><strong>套卷模考</strong><em>MOCK EXAM</em></span>
+      </a>
+      <div class="exam-headline">
+        <strong id="exam-name">正在装订试卷…</strong>
+        <span id="exam-meta"></span>
+      </div>
+      <div class="exam-status">
+        <span class="exam-progress" id="exam-progress">第 — / — 题</span>
+        <span class="exam-timer" id="exam-timer">00:00:00</span>
+        <span class="exam-answered" id="exam-answered">已答 0</span>
+        <button type="button" class="exam-submit" id="exam-submit">交卷</button>
+      </div>
+    </header>
+
+    <main class="exam-main">
+      <aside class="exam-rail">
+        <p class="rail-title">试卷结构</p>
+        <div class="exam-structure" id="exam-structure"></div>
+        <button type="button" class="exam-exit" id="exam-exit">退出本卷</button>
+      </aside>
+
+      <section class="exam-paper">
+        <div class="q-scroll" id="exam-question">
+          <div class="q-loading">正在开卷…</div>
+        </div>
+        <nav class="q-nav">
+          <button type="button" id="exam-prev">上一题</button>
+          <span id="exam-nav-hint">左右方向键可翻题</span>
+          <button type="button" id="exam-next">下一题</button>
+        </nav>
+      </section>
+
+      <aside class="exam-sheet">
+        <p class="rail-title">答题卡 <span id="sheet-count"></span></p>
+        <div class="sheet-grid" id="exam-sheet"></div>
+        <div class="sheet-legend">
+          <span><i class="dot done"></i>已答</span>
+          <span><i class="dot todo"></i>未答</span>
+          <span><i class="dot flag"></i>标记</span>
+        </div>
+        <button type="button" class="exam-exit sheet-exit" id="exam-exit-mobile">退出本卷</button>
+      </aside>
+    </main>
+
+    <div class="exam-mask" id="exam-mask" hidden>
+      <div class="exam-modal" id="exam-modal" role="dialog" aria-modal="true"></div>
+    </div>
+
+    <script src="/assets/exam.js?v=20261220a" defer></script>
+  </body>
+</html>

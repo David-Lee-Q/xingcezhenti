@@ -53,12 +53,8 @@
   }
 
   function startUrl(exam, book) {
-    var first = book.first;
-    if (!first) return '/';
-    return '/?module=' + encodeURIComponent(first.moduleId) +
-      '&paper=' + encodeURIComponent(exam) +
-      '&qid=' + encodeURIComponent(first.qid) +
-      '&total=' + book.total;
+    if (!book || !book.total) return '/papers';
+    return '/exam?paper=' + encodeURIComponent(exam);
   }
 
   function moduleSummary(book) {
