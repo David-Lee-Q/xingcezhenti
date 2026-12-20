@@ -151,6 +151,122 @@
     }).join('');
   }
 
+  var opening = false;
+
+  // 开卷入场：封面翻开 → 试卷由小到大铺满屏幕 → 进入考场页
+  function openBook(link, href) {
+    if (opening) return;
+    var cover = link.querySelector('.book-cover');
+    if (!cover || typeof cover.animate !== 'function' ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      window.location.href = href;
+      return;
+    }
+    opening = true;
+    var rect = cover.getBoundingClientRect();
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var titleEl = link.querySelector('.book-title');
+    var metaEl = link.querySelector('.book-meta');
+    var yearEl = link.querySelector('.book-year');
+
+    var overlay = document.createElement('div');
+    overlay.className = 'book-open';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML =
+      '<div class="book-open-dim"></div>' +
+      '<div class="book-open-stage">' +
+        '<div class="book-open-page">' +
+          '<div class="book-open-paper">' +
+            '<span class="bo-kicker">知津 · 套卷模考</span>' +
+            '<strong class="bo-title">' + esc(titleEl ? titleEl.textContent : '') + '</strong>' +
+            '<span class="bo-meta">' + esc(((yearEl ? yearEl.textContent : '') + ' · ' + (metaEl ? metaEl.textContent : '')).replace(/\s+/g, ' ').trim()) + '</span>' +
+            '<div class="bo-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+            '<span class="bo-stamp">开卷</span>' +
+          '</div>' +
+          '<div class="book-open-shade"></div>' +
+        '</div>' +
+        '<div class="book-open-flap"></div>' +
+      '</div>' +
+      '<div class="book-open-veil"></div>';
+    document.body.appendChild(overlay);
+
+    var flap = overlay.querySelector('.book-open-flap');
+    // 继承封面主题变量（朱印、底纹依赖 --accent 等）
+    var themeStyle = link.getAttribute('style');
+    if (themeStyle) flap.setAttribute('style', themeStyle);
+    var coverClone = cover.cloneNode(true);
+    var mask = coverClone.querySelector('.book-mask');
+    if (mask) mask.parentNode.removeChild(mask);
+    flap.appendChild(coverClone);
+
+    var stage = overlay.querySelector('.book-open-stage');
+    var paper = overlay.querySelector('.book-open-paper');
+    var shade = overlay.querySelector('.book-open-shade');
+    var veil = overlay.querySelector('.book-open-veil');
+
+    var sx = rect.width / vw;
+    var sy = rect.height / vh;
+    // 中间关键帧：先等比放大到高度铺满，再横向展开到整屏
+    var midW = Math.min(vw, rect.width * (vh / rect.height));
+    var midLeft = Math.max(0, Math.min(vw - midW, rect.left + rect.width / 2 - midW / 2));
+    var startT = 'translate(' + rect.left + 'px,' + rect.top + 'px) scale(' + sx + ',' + sy + ')';
+    var midT = 'translate(' + midLeft + 'px,0px) scale(' + (midW / vw) + ',1)';
+    var endT = 'translate(0px,0px) scale(1,1)';
+
+    stage.style.transform = startT;
+    paper.style.opacity = '0';
+    shade.style.opacity = '0';
+
+    var flip = 40;
+    var expand = 420;
+    var nav = 1080;
+
+    requestAnimationFrame(function () {
+      overlay.classList.add('on');
+
+      flap.animate([
+        { transform: 'rotateY(0deg)' },
+        { transform: 'rotateY(-158deg)' }
+      ], { duration: 520, delay: flip, easing: 'cubic-bezier(.32,.72,.24,1)', fill: 'forwards' });
+
+      shade.animate([
+        { opacity: 0, offset: 0 },
+        { opacity: .85, offset: .35 },
+        { opacity: 0, offset: 1 }
+      ], { duration: 620, delay: flip, easing: 'ease-out', fill: 'forwards' });
+
+      paper.animate([
+        { opacity: 0, offset: 0 },
+        { opacity: 1, offset: .5 },
+        { opacity: 1, offset: 1 }
+      ], { duration: 520, delay: flip + 120, easing: 'ease-out', fill: 'forwards' });
+
+      stage.animate([
+        { transform: startT, offset: 0 },
+        { transform: midT, offset: .55 },
+        { transform: endT, offset: 1 }
+      ], { duration: 660, delay: expand, easing: 'cubic-bezier(.22,.72,.22,1)', fill: 'forwards' });
+
+      veil.animate([
+        { opacity: 0 },
+        { opacity: 1 }
+      ], { duration: 220, delay: nav - 240, easing: 'ease-in', fill: 'forwards' });
+    });
+
+    window.setTimeout(function () {
+      try { sessionStorage.setItem('zhijin:exam-enter', '1'); } catch (err) {}
+      window.location.href = href;
+    }, nav);
+  }
+
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    opening = false;
+    var overlay = document.querySelector('.book-open');
+    if (overlay) overlay.parentNode.removeChild(overlay);
+  });
+
   function fetchBooks() {
     if (loadPromise) return loadPromise;
     // 题库会持续补充：必须走协商缓存（ETag），否则旧索引会被浏览器缓存挡住
@@ -210,6 +326,16 @@
       state.keyword = els.search.value;
       state.page = 1;
       render();
+    });
+
+    els.shelf.addEventListener('click', function (event) {
+      var link = event.target.closest('.book');
+      if (!link) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var href = link.getAttribute('href');
+      if (!href || href === '/papers') return;
+      event.preventDefault();
+      openBook(link, href);
     });
   }
 

@@ -10,7 +10,15 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
     <title>套卷模考 · 知津自习室</title>
     <link rel="stylesheet" href="/assets/brand.css" />
-    <link rel="stylesheet" href="/assets/exam.css?v=20261220a" />
+    <link rel="stylesheet" href="/assets/exam.css?v=20261220b" />
+    <script>
+      try {
+        if (sessionStorage.getItem('zhijin:exam-enter')) {
+          sessionStorage.removeItem('zhijin:exam-enter');
+          document.documentElement.classList.add('exam-entering');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body class="exam-body">
     <header class="exam-top">

@@ -580,3 +580,23 @@ body.exam-body {
   #exam-nav-hint { display: none; }
   .modal-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------------- 从书架开卷进入考场：整体由小到大淡入 ---------------- */
+html.exam-entering .exam-top { animation: examEnterTop .5s cubic-bezier(.22, .72, .22, 1) both; }
+html.exam-entering .exam-main { animation: examEnterMain .62s cubic-bezier(.22, .72, .22, 1) both; }
+
+@keyframes examEnterTop {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes examEnterMain {
+  from { opacity: 0; transform: scale(.94); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.exam-entering .exam-top,
+  html.exam-entering .exam-main { animation: none; }
+}
