@@ -1,5 +1,6 @@
 /* 知津 · 品牌标识统一为正式 Logo */
-.brand-mark {
+.brand-mark,
+.boot-mark {
   background: url(/assets/logo-256.png) center / cover no-repeat;
   border: 0;
   overflow: hidden;
@@ -8,6 +9,12 @@
 
 .brand-mark > * {
   display: none !important;
+}
+
+.boot-mark {
+  font-size: 0;
+  border-radius: 19px;
+  box-shadow: 0 12px 25px rgba(24, 68, 190, .24);
 }
 
 .mobile-brand span {
