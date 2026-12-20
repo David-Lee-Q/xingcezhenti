@@ -62,9 +62,40 @@ for (const mod of catalog.modules) {
 catalog.total = catalog.modules.reduce((sum, m) => sum + m.total, 0);
 catalog.generatedAt = new Date().toISOString();
 
+function deriveMeta(exam, fallback) {
+  const m = /^(\d{4})年(.+?)(?:公务员|事业单位|录用考试|省考|区考|联考)/.exec(String(exam || ''));
+  if (!m) return { year: fallback.year, region: fallback.region };
+  let seg = m[2].replace(/自治区|省|市考|市|区考|区|兵团/g, '').trim();
+  if (seg === '国家') seg = '国考';
+  if (/新疆/.test(String(exam)) && /兵团/.test(String(exam))) seg = '新疆兵团';
+  if (seg === '深圳') seg = '深圳';
+  return { year: Number(m[1]) || fallback.year, region: seg || fallback.region };
+}
+
 const list = [...papers.values()].sort((a, b) => String(b.year).localeCompare(String(a.year)) || a.exam.localeCompare(b.exam, 'zh'));
 for (const p of list) p.items.sort((a, b) => a.moduleId.localeCompare(b.moduleId) || (a.number || 0) - (b.number || 0));
 
+const MODULE_ORDER = ['politics', 'common', 'verbal', 'math', 'logic', 'data'];
+const index = {};
+for (const p of list) {
+  const per = {};
+  for (const item of p.items) per[item.moduleId] = (per[item.moduleId] || 0) + 1;
+  const ordered = [...p.items].sort((a, b) =>
+    MODULE_ORDER.indexOf(a.moduleId) - MODULE_ORDER.indexOf(b.moduleId) || (a.number || 0) - (b.number || 0));
+  const first = ordered[0] || null;
+  const meta = deriveMeta(p.exam, { year: p.year, region: p.region });
+  p.year = meta.year;
+  p.region = meta.region;
+  index[p.exam] = {
+    year: meta.year,
+    region: meta.region,
+    total: p.count,
+    modules: per,
+    first: first ? { moduleId: first.moduleId, qid: first.qid } : null
+  };
+}
+
+await writeFile(`${DATA}/papers.index.json`, JSON.stringify({ generatedAt: catalog.generatedAt, papers: index }));
 await writeFile(`${DATA}/papers.json`, JSON.stringify({ total: catalog.total, paperCount: list.length, generatedAt: catalog.generatedAt, papers: list }));
 await writeFile(`${DATA}/catalog.json`, `${JSON.stringify(catalog, null, 2)}\n`);
 console.log(`合计 ${catalog.total} 道去重真题，覆盖 ${list.length} 套试卷`);

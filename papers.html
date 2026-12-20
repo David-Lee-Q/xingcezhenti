@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#eef2fb" />
-    <meta name="description" content="知津试卷库：按套卷浏览 72 套行测真题与其题目分布。" />
+    <meta name="description" content="知津试卷库：电子图书馆式的行测真题书架，可按年份、地区筛选并整套开刷。" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
     <title>试卷库 · 知津自习室</title>
     <link rel="stylesheet" href="/assets/brand.css" />
-    <link rel="stylesheet" href="/assets/papers.css?v=20261220d" />
+    <link rel="stylesheet" href="/assets/papers.css?v=20261220f" />
   </head>
   <body>
     <header class="paper-top">
@@ -23,17 +23,21 @@
 
     <main class="paper-wrap">
       <section class="paper-headline">
-        <h1>按套卷浏览题库</h1>
-        <p id="paper-sub">正在统计试卷…</p>
+        <h1>真题书架</h1>
+        <p id="paper-sub">正在整理书架…</p>
         <div class="paper-filters">
-          <input id="paper-search" type="search" placeholder="搜索试卷名，如 云南、2025 国考" aria-label="搜索试卷" />
-          <div class="paper-chips" id="paper-chips" role="group" aria-label="按模块筛选"></div>
+          <input id="paper-search" type="search" placeholder="搜索试卷名、年份或地区" aria-label="搜索试卷" />
+          <label class="paper-select">
+            <span>地区</span>
+            <select id="paper-region" aria-label="按地区筛选"><option value="all">全部地区</option></select>
+          </label>
         </div>
+        <div class="paper-years" id="paper-years" role="group" aria-label="按年份筛选"></div>
       </section>
 
-      <section id="paper-list" class="paper-list" aria-live="polite"></section>
+      <section id="paper-shelf" class="paper-shelf" aria-live="polite"></section>
     </main>
 
-    <script src="/assets/papers.js?v=20261220e" defer></script>
+    <script src="/assets/papers.js?v=20261220f" defer></script>
   </body>
 </html>

@@ -1,6 +1,7 @@
 /**
- * 试卷库：按套卷浏览题库。
- * data/papers.json 记录每套卷包含的 qid 与题号；展开某套卷时按需加载对应模块的题目文件。
+ * 试卷库：电子图书馆式书架。
+ * 数据来自 data/papers.index.json（每套卷的年份、地区、题量、模块分布与起始题），
+ * 封面矩阵 + 年份/地区筛选 + 全局模糊搜索，悬停出现「开始刷题」。
  */
 (function () {
   var MODULE_ORDER = [
@@ -12,12 +13,22 @@
     ['data', '资料分析']
   ];
 
-  var state = { papers: [], filter: 'all', keyword: '', open: null };
-  var cache = {};
+  // 封面配色按年份轮换，同一年视觉成组
+  var PALETTE = [
+    ['#3f6bff', '#1d3f9e'],
+    ['#5b74d6', '#2c3d86'],
+    ['#4a8fd8', '#1f4f86'],
+    ['#7c6ee0', '#3b2f8c'],
+    ['#3f8f8a', '#1d5551'],
+    ['#c06a5a', '#6f3227'],
+    ['#8a6bb5', '#43305f']
+  ];
 
-  var listEl = document.getElementById('paper-list');
-  var subEl = document.getElementById('paper-sub');
-  var chipsEl = document.getElementById('paper-chips');
+  var state = { books: [], year: 'all', region: 'all', keyword: '' };
+  var shelf = document.getElementById('paper-shelf');
+  var sub = document.getElementById('paper-sub');
+  var yearsEl = document.getElementById('paper-years');
+  var regionEl = document.getElementById('paper-region');
   var searchEl = document.getElementById('paper-search');
 
   function esc(text) {
@@ -26,176 +37,138 @@
     });
   }
 
-  function plain(html) {
-    return String(html || '')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;/g, ' ')
+  function shortName(exam) {
+    return String(exam || '')
+      .replace(/（网友回忆版）/g, '')
+      .replace(/公务员录用考试|录用考试|面向社会招录|公务员考试/g, '')
+      .replace(/《行测》题|《行测》试题|《行政职业能力测验》/g, '行测')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
-  function shortName(exam) {
-    return String(exam || '').replace(/（网友回忆版）/g, '').replace(/(公务员录用考试|事业单位)/g, '');
+  function coverColor(book) {
+    return PALETTE[Math.abs(Number(book.year) || 0) % PALETTE.length];
   }
 
-  function moduleCounts(paper) {
-    var counts = {};
-    paper.items.forEach(function (item) {
-      counts[item.moduleId] = (counts[item.moduleId] || 0) + 1;
-    });
-    return counts;
+  function startUrl(exam, book) {
+    var first = book.first;
+    if (!first) return '/';
+    return '/?module=' + encodeURIComponent(first.moduleId) +
+      '&paper=' + encodeURIComponent(exam) +
+      '&qid=' + encodeURIComponent(first.qid) +
+      '&total=' + book.total;
   }
 
-  function moduleLabel(id) {
-    var hit = MODULE_ORDER.filter(function (m) { return m[0] === id; })[0];
-    return hit ? hit[1] : id;
-  }
-
-  function loadModule(moduleId) {
-    if (cache[moduleId]) return Promise.resolve(cache[moduleId]);
-    return fetch('/data/questions-' + moduleId + '.json', { cache: 'force-cache' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('题库文件未找到');
-        return res.json();
-      })
-      .then(function (questions) {
-        var map = {};
-        questions.forEach(function (q) { map[q.id] = q; });
-        cache[moduleId] = map;
-        return map;
-      });
-  }
-
-  function renderChips() {
-    var chips = [['all', '全部']].concat(MODULE_ORDER);
-    chipsEl.innerHTML = chips.map(function (m) {
-      return '<button class="paper-chip ' + (state.filter === m[0] ? 'active' : '') +
-        '" data-module="' + m[0] + '">' + esc(m[1]) + '</button>';
-    }).join('');
+  function moduleSummary(book) {
+    return MODULE_ORDER.filter(function (m) { return book.modules && book.modules[m[0]]; })
+      .map(function (m) { return m[1] + ' ' + book.modules[m[0]]; }).join(' · ');
   }
 
   function filtered() {
     var kw = state.keyword.trim().toLowerCase();
-    return state.papers.filter(function (paper) {
-      if (kw && shortName(paper.exam).toLowerCase().indexOf(kw) < 0) return false;
-      if (state.filter === 'all') return true;
-      return paper.items.some(function (item) { return item.moduleId === state.filter; });
+    return state.books.filter(function (item) {
+      var book = item.book;
+      if (state.year !== 'all' && String(book.year) !== state.year) return false;
+      if (state.region !== 'all' && book.region !== state.region) return false;
+      if (!kw) return true;
+      var hay = (item.exam + ' ' + shortName(item.exam) + ' ' + (book.year || '') + ' ' + (book.region || '')).toLowerCase();
+      return hay.indexOf(kw) >= 0;
     });
+  }
+
+  function renderYears() {
+    var years = [];
+    state.books.forEach(function (item) {
+      var y = String(item.book.year || '');
+      if (y && years.indexOf(y) < 0) years.push(y);
+    });
+    years.sort(function (a, b) { return Number(b) - Number(a); });
+    yearsEl.innerHTML = [['all', '全部年份']].concat(years.map(function (y) { return [y, y + ' 年']; }))
+      .map(function (item) {
+        return '<button class="paper-chip ' + (state.year === item[0] ? 'active' : '') +
+          '" data-year="' + esc(item[0]) + '">' + esc(item[1]) + '</button>';
+      }).join('');
+  }
+
+  function renderRegions() {
+    var regions = [];
+    state.books.forEach(function (item) {
+      var r = item.book.region;
+      if (r && regions.indexOf(r) < 0) regions.push(r);
+    });
+    regions.sort(function (a, b) { return a.localeCompare(b, 'zh'); });
+    regionEl.innerHTML = '<option value="all">全部地区</option>' + regions.map(function (r) {
+      return '<option value="' + esc(r) + '">' + esc(r) + '</option>';
+    }).join('');
+    regionEl.value = state.region;
   }
 
   function render() {
-    var papers = filtered();
-    subEl.textContent = '共 ' + state.papers.length + ' 套试卷 · ' + (window.__PAPER_TOTAL__ || 0) +
-      ' 道去重真题，当前显示 ' + papers.length + ' 套';
+    var books = filtered();
+    sub.textContent = '共 ' + state.books.length + ' 套试卷 · ' + (window.__PAPER_TOTAL__ || 0) +
+      ' 道去重真题，当前书架 ' + books.length + ' 本';
 
-    if (!papers.length) {
-      listEl.innerHTML = '<p class="paper-empty">没有匹配的试卷，试试换个关键词。</p>';
+    if (!books.length) {
+      shelf.innerHTML = '<p class="paper-empty">没有匹配的试卷，换个关键词、年份或地区试试。</p>';
       return;
     }
 
-    listEl.innerHTML = papers.map(function (paper, index) {
-      var counts = moduleCounts(paper);
-      var dist = MODULE_ORDER.filter(function (m) { return counts[m[0]]; })
-        .map(function (m) { return m[1] + ' ' + counts[m[0]]; }).join(' · ');
-      return '<article class="paper-card" data-exam="' + esc(paper.exam) + '" data-index="' + index + '">' +
-        '<button type="button">' +
-        '<span class="paper-year">' + esc(paper.year || '—') + '</span>' +
-        '<span class="paper-title"><b>' + esc(shortName(paper.exam)) + '</b><small>' + esc(dist) + '</small></span>' +
-        '<span class="paper-count">' + paper.count + ' 题</span>' +
-        '</button></article>';
+    shelf.innerHTML = books.map(function (item) {
+      var book = item.book;
+      var color = coverColor(book);
+      var title = shortName(item.exam);
+      return '<a class="book" href="' + startUrl(item.exam, book) + '" style="--c1:' + color[0] + ';--c2:' + color[1] +
+        '" aria-label="' + esc(title) + '，开始刷题">' +
+        '<span class="book-cover">' +
+        '<span class="book-year">' + esc(book.year || '—') + '</span>' +
+        '<span class="book-title">' + esc(title) + '</span>' +
+        '<span class="book-meta"><span>' + esc(book.region || '全国') + '</span><span>' + book.total + ' 题</span></span>' +
+        '<span class="book-mask"><span class="book-start">开始刷题</span><small>' + esc(moduleSummary(book)) + '</small></span>' +
+        '</span></a>';
     }).join('');
   }
 
-  function detailHtml(paper, map) {
-    var groups = {};
-    paper.items.forEach(function (item) {
-      (groups[item.moduleId] = groups[item.moduleId] || []).push(item);
-    });
-    var firstModule = MODULE_ORDER.filter(function (m) { return groups[m[0]]; })[0];
-    var firstItem = firstModule && groups[firstModule[0]].slice()
-      .sort(function (a, b) { return (a.number || 0) - (b.number || 0); })[0];
-    var startUrl = firstItem
-      ? '/?module=' + encodeURIComponent(firstItem.moduleId) + '&paper=' + encodeURIComponent(paper.exam) + '&qid=' + encodeURIComponent(firstItem.qid) + '&total=' + paper.count
-      : '/';
-    var header = '<div class="paper-actions"><a class="paper-start" href="' + startUrl + '">按这套卷开刷</a>' +
-      '<span>从「' + esc(firstModule ? firstModule[1] : '') + '」开始，可随时切模块</span></div>';
-
-    return header + MODULE_ORDER.filter(function (m) { return groups[m[0]]; }).map(function (m) {
-      var rows = groups[m[0]].slice().sort(function (a, b) { return (a.number || 0) - (b.number || 0); })
-        .map(function (item) {
-          var q = (map[item.moduleId] || {})[item.qid];
-          var stem = q ? plain(q.stem).slice(0, 90) : '题目数据缺失';
-          var answer = q ? '答案 ' + plain(q.answer) : '';
-          return '<div class="paper-question"><i>第 ' + esc(item.number) + ' 题</i><span>' + esc(stem) +
-            '</span><em>' + esc(answer) + '</em></div>';
-        }).join('');
-      return '<div class="paper-module"><h3>' + esc(m[1]) + '<span>' + groups[m[0]].length + ' 题</span></h3>' + rows + '</div>';
-    }).join('');
-  }
-
-  function openPaper(card) {
-    var exam = card.getAttribute('data-exam');
-    var paper = state.papers.filter(function (p) { return p.exam === exam; })[0];
-    if (!paper) return;
-
-    if (state.open === exam) {
-      var old = card.querySelector('.paper-detail');
-      if (old) old.remove();
-      state.open = null;
-      return;
-    }
-
-    state.open = exam;
-    var detail = document.createElement('div');
-    detail.className = 'paper-detail';
-    detail.innerHTML = '<p class="paper-empty">正在加载题目…</p>';
-    card.appendChild(detail);
-
-    var modules = Object.keys(moduleCounts(paper));
-    Promise.all(modules.map(loadModule))
-      .then(function (maps) {
-        var merged = {};
-        modules.forEach(function (id, index) { merged[id] = maps[index]; });
-        detail.innerHTML = detailHtml(paper, merged);
-      })
-      .catch(function (err) {
-        detail.innerHTML = '<p class="paper-empty">加载失败：' + esc(err.message) + '</p>';
-      });
-  }
-
-  chipsEl.addEventListener('click', function (event) {
+  yearsEl.addEventListener('click', function (event) {
     var chip = event.target.closest('.paper-chip');
     if (!chip) return;
-    state.filter = chip.getAttribute('data-module');
-    state.open = null;
-    renderChips();
+    state.year = chip.getAttribute('data-year');
+    renderYears();
+    render();
+  });
+
+  regionEl.addEventListener('change', function () {
+    state.region = regionEl.value;
     render();
   });
 
   searchEl.addEventListener('input', function () {
     state.keyword = searchEl.value;
-    state.open = null;
     render();
   });
 
-  listEl.addEventListener('click', function (event) {
-    var card = event.target.closest('.paper-card');
-    if (card) openPaper(card);
-  });
-
-  fetch('/data/papers.json', { cache: 'force-cache' })
+  fetch('/data/papers.index.json', { cache: 'force-cache' })
     .then(function (res) {
       if (!res.ok) throw new Error('试卷索引未生成');
       return res.json();
     })
     .then(function (data) {
-      window.__PAPER_TOTAL__ = data.total;
-      state.papers = data.papers || [];
-      renderChips();
+      var books = [];
+      var total = 0;
+      Object.keys(data.papers || {}).forEach(function (exam) {
+        books.push({ exam: exam, book: data.papers[exam] });
+        total += data.papers[exam].total || 0;
+      });
+      books.sort(function (a, b) {
+        return (Number(b.book.year) - Number(a.book.year)) || a.exam.localeCompare(b.exam, 'zh');
+      });
+      state.books = books;
+      window.__PAPER_TOTAL__ = total;
+      renderYears();
+      renderRegions();
       render();
     })
     .catch(function (err) {
-      subEl.textContent = '试卷索引加载失败：' + err.message;
-      listEl.innerHTML = '<p class="paper-empty">请先生成 data/papers.json。</p>';
+      sub.textContent = '书架加载失败：' + err.message;
+      shelf.innerHTML = '<p class="paper-empty">请先生成 data/papers.index.json。</p>';
     });
 })();
