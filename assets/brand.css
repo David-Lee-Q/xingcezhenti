@@ -17,31 +17,9 @@
   box-shadow: 0 8px 18px rgba(24, 68, 190, .28);
 }
 
-/* 侧边栏「按套卷浏览」入口 */
-.sidebar-paper-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 0 0 10px;
-  padding: 9px 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .55);
-  border: 1px solid rgba(255, 255, 255, .82);
-  color: #4a5b86;
-  font-size: 10.5px;
+/* 侧边栏「套卷刷题」入口：结构与主导航项一致，仅跳转到试卷库 */
+.paper-nav-item {
   text-decoration: none;
-  transition: .2s ease;
-}
-
-.sidebar-paper-link:hover {
-  background: #fff;
-  color: #2b56cc;
-  box-shadow: 0 8px 18px rgba(31, 58, 122, .14);
-}
-
-@media (max-width: 1024px) {
-  .sidebar-paper-link { display: none; }
 }
 
 /* 套卷模式：刷题页头部的当前试卷标识 */

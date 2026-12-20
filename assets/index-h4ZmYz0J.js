@@ -35,14 +35,13 @@
       <aside class="sidebar glass-panel">
         <button class="brand" data-view="home" aria-label="返回学习首页"><span class="brand-mark"><span>知</span>${o("sparkles",14)}</span><span class="brand-copy"><b>知津</b><small>行测自习室</small></span></button>
         <div class="nav-caption">我的学习空间</div>
-        <nav class="main-nav" aria-label="主导航">${a}</nav>
+        <nav class="main-nav" aria-label="主导航">${a}<a class="nav-item paper-nav-item" href="/papers">${o("book",20)}<span>套卷刷题</span></a></nav>
         <div class="sidebar-spacer"></div>
         <div class="sidebar-goal">
           <div class="goal-orbit" style="--progress:${i*3.6}deg"><div><b>${n}</b><small>/ ${s.dailyTarget} 题</small></div></div>
           <b>今日小目标</b><p>${n>=s.dailyTarget?"目标达成，记得复盘错题":`再练 ${Math.max(0,s.dailyTarget-n)} 题，保持自己的节奏`}</p>
           <button data-view="practice">继续练习 ${o("arrowRight",15)}</button>
         </div>
-        <a class="sidebar-paper-link" href="/papers">${o("book",15)}<span>按套卷浏览</span></a>
         <div class="sidebar-foot"><span class="status-dot"></span> 本地保存 · 安心学习</div>
       </aside>
       <section class="workspace">
