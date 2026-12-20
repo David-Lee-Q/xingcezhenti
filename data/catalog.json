@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-20T10:16:50.003Z",
-  "total": 3362,
+  "generatedAt": "2026-12-20T10:46:39.315Z",
+  "total": 17972,
   "modules": [
     {
       "id": "politics",
       "name": "政治理论",
       "dir": "01-政治理论",
-      "total": 361,
-      "paperCount": 72,
+      "total": 911,
+      "paperCount": 341,
       "file": "questions-politics.json",
       "chapters": [
         {
           "name": "新思想",
-          "count": 234
+          "count": 556
         },
         {
           "name": "时事政治",
-          "count": 84
+          "count": 247
         },
         {
           "name": "马克思主义",
-          "count": 32
+          "count": 67
         },
         {
           "name": "毛中特",
-          "count": 11
+          "count": 41
         }
       ],
       "years": [
@@ -36,29 +36,29 @@
       "id": "common",
       "name": "常识判断",
       "dir": "02-常识判断",
-      "total": 394,
-      "paperCount": 72,
+      "total": 2896,
+      "paperCount": 352,
       "file": "questions-common.json",
       "chapters": [
         {
           "name": "人文常识",
-          "count": 188
+          "count": 1554
         },
         {
           "name": "科技常识",
-          "count": 101
+          "count": 533
         },
         {
           "name": "法律常识",
-          "count": 61
+          "count": 494
         },
         {
           "name": "地理国情",
-          "count": 27
+          "count": 171
         },
         {
           "name": "经济常识",
-          "count": 17
+          "count": 144
         }
       ],
       "years": [
@@ -70,21 +70,21 @@
       "id": "verbal",
       "name": "言语理解与表达",
       "dir": "03-言语理解与表达",
-      "total": 784,
-      "paperCount": 72,
+      "total": 4474,
+      "paperCount": 348,
       "file": "questions-verbal.json",
       "chapters": [
         {
           "name": "片段阅读",
-          "count": 363
+          "count": 2101
         },
         {
           "name": "逻辑填空",
-          "count": 301
+          "count": 1736
         },
         {
           "name": "语句表达",
-          "count": 120
+          "count": 637
         }
       ],
       "years": [
@@ -96,13 +96,13 @@
       "id": "math",
       "name": "数量关系",
       "dir": "04-数量关系",
-      "total": 396,
-      "paperCount": 72,
+      "total": 2188,
+      "paperCount": 349,
       "file": "questions-math.json",
       "chapters": [
         {
           "name": "数学运算",
-          "count": 396
+          "count": 2188
         }
       ],
       "years": [
@@ -114,25 +114,25 @@
       "id": "logic",
       "name": "判断推理",
       "dir": "05-判断推理",
-      "total": 931,
-      "paperCount": 72,
+      "total": 5121,
+      "paperCount": 352,
       "file": "questions-logic.json",
       "chapters": [
         {
           "name": "逻辑判断",
-          "count": 262
+          "count": 1406
         },
         {
           "name": "类比推理",
-          "count": 241
+          "count": 1439
         },
         {
           "name": "定义判断",
-          "count": 207
+          "count": 1035
         },
         {
           "name": "图形推理",
-          "count": 221
+          "count": 1241
         }
       ],
       "years": [
@@ -144,29 +144,29 @@
       "id": "data",
       "name": "资料分析",
       "dir": "06-资料分析",
-      "total": 496,
-      "paperCount": 71,
+      "total": 2382,
+      "paperCount": 348,
       "file": "questions-data.json",
       "chapters": [
         {
           "name": "综合",
-          "count": 217
+          "count": 1130
         },
         {
           "name": "增长",
-          "count": 162
+          "count": 745
         },
         {
           "name": "比重",
-          "count": 80
+          "count": 286
         },
         {
           "name": "平均数",
-          "count": 35
+          "count": 211
         },
         {
           "name": "倍数",
-          "count": 2
+          "count": 10
         }
       ],
       "years": [

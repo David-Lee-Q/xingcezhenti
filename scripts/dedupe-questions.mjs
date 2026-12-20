@@ -2,14 +2,23 @@
  * 题库去重与目录重算：
  * 1) 同一道题常被多套试卷重复收录（qid 相同），此处按 qid 合并为一条，并把各次出现记入 sources；
  * 2) 按去重后的题目重算 catalog.json 的题量、章节数与试卷数；
- * 3) 生成 data/papers.json，供「试卷库」按套卷浏览。
+ * 3) 生成 data/papers.index.json，供「试卷库」与「整卷模考」共用（含每卷题目包 key）。
  * 可重复执行：已去重的文件再跑只会刷新目录与试卷索引。
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 const DATA = 'data';
 const catalog = JSON.parse(await readFile(`${DATA}/catalog.json`, 'utf8'));
 const papers = new Map();
+
+// 试卷年份/地区：优先用 import 阶段记录的按卷元信息（联考卷的多省复用题会串区）
+let paperMeta = {};
+try {
+  paperMeta = JSON.parse(await readFile(`${DATA}/paper-meta.json`, 'utf8'));
+} catch {
+  paperMeta = {};
+}
 
 for (const mod of catalog.modules) {
   const raw = JSON.parse(await readFile(`${DATA}/${mod.file}`, 'utf8'));
@@ -63,13 +72,17 @@ catalog.total = catalog.modules.reduce((sum, m) => sum + m.total, 0);
 catalog.generatedAt = new Date().toISOString();
 
 function deriveMeta(exam, fallback) {
-  const m = /^(\d{4})年(.+?)(?:公务员|事业单位|录用考试|省考|区考|联考)/.exec(String(exam || ''));
-  if (!m) return { year: fallback.year, region: fallback.region };
-  let seg = m[2].replace(/自治区|省|市考|市|区考|区|兵团/g, '').trim();
-  if (seg === '国家') seg = '国考';
-  if (/新疆/.test(String(exam)) && /兵团/.test(String(exam))) seg = '新疆兵团';
-  if (seg === '深圳') seg = '深圳';
-  return { year: Number(m[1]) || fallback.year, region: seg || fallback.region };
+  const ym = /^(\d{4})年/.exec(String(exam || ''));
+  let region = fallback.region || '';
+  if (!region) {
+    const m = /^(\d{4})年(.+?)(?:公务员|事业单位|录用考试|省考|区考|联考)/.exec(String(exam || ''));
+    if (m) {
+      region = m[2].replace(/自治区|省|市考|市|区考|区|兵团/g, '').trim();
+      if (region === '国家') region = '国考';
+      if (/新疆/.test(String(exam)) && /兵团/.test(String(exam))) region = '新疆兵团';
+    }
+  }
+  return { year: Number(fallback.year) || (ym ? Number(ym[1]) : 0), region: region || '全国' };
 }
 
 const list = [...papers.values()].sort((a, b) => String(b.year).localeCompare(String(a.year)) || a.exam.localeCompare(b.exam, 'zh'));
@@ -83,7 +96,7 @@ for (const p of list) {
   const ordered = [...p.items].sort((a, b) =>
     MODULE_ORDER.indexOf(a.moduleId) - MODULE_ORDER.indexOf(b.moduleId) || (a.number || 0) - (b.number || 0));
   const first = ordered[0] || null;
-  const meta = deriveMeta(p.exam, { year: p.year, region: p.region });
+  const meta = deriveMeta(p.exam, paperMeta[p.exam] || { year: p.year, region: p.region });
   p.year = meta.year;
   p.region = meta.region;
   index[p.exam] = {
@@ -91,11 +104,12 @@ for (const p of list) {
     region: meta.region,
     total: p.count,
     modules: per,
+    // 整卷题目包文件名（由 scripts/build-papers.mjs 生成 data/papers/<key>.json）
+    key: createHash('sha1').update(p.exam).digest('hex').slice(0, 10),
     first: first ? { moduleId: first.moduleId, qid: first.qid } : null
   };
 }
 
 await writeFile(`${DATA}/papers.index.json`, JSON.stringify({ generatedAt: catalog.generatedAt, papers: index }));
-await writeFile(`${DATA}/papers.json`, JSON.stringify({ total: catalog.total, paperCount: list.length, generatedAt: catalog.generatedAt, papers: list }));
 await writeFile(`${DATA}/catalog.json`, `${JSON.stringify(catalog, null, 2)}\n`);
 console.log(`合计 ${catalog.total} 道去重真题，覆盖 ${list.length} 套试卷`);

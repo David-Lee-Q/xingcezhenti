@@ -1,8 +1,7 @@
 /**
  * 套卷模考：整卷作答，按真实试卷的模块顺序与题量组卷。
- * 数据链路：papers.index.json（卷名/年份/地区/题量）
- *        → papers.json（卷内题目：qid、模块、卷内题号）
- *        → questions-*.json（按 qid 取题干/选项/答案/解析）
+ * 数据链路：papers.index.json（卷名/年份/地区/题量/题目包 key）
+ *        → papers/<key>.json（该卷整卷题目，构建时由 scripts/build-papers.mjs 生成）
  * 作答过程不即时判对错，交卷后统一出分并展示解析，模拟真实考场。
  */
 (function () {
@@ -168,86 +167,78 @@
     els.name.title = exam;
     document.title = shortName(exam) + ' · 套卷模考';
 
-    Promise.all([loadJson('/data/papers.index.json'), loadJson('/data/papers.json')])
-      .then(function (res) {
-        var index = (res[0] && res[0].papers) || {};
-        var list = (res[1] && res[1].papers) || [];
-        var paper = list.filter(function (p) { return p.exam === exam; })[0];
-        if (!paper) paper = list.filter(function (p) { return String(p.exam).indexOf(exam) >= 0; })[0];
-        if (!paper) throw new Error('未找到这套试卷');
-        var meta = index[paper.exam] || {};
-        state.meta = {
-          year: meta.year || paper.year || '',
-          region: meta.region || paper.region || '',
-          total: meta.total || paper.total || (paper.items || []).length
-        };
+    loadJson('/data/papers.index.json')
+      .then(function (data) {
+        var index = (data && data.papers) || {};
+        var name = index[exam] ? exam : Object.keys(index).filter(function (k) { return k.indexOf(exam) >= 0; })[0];
+        if (!name) throw new Error('未找到这套试卷');
+        var meta = index[name];
+        if (!meta.key) throw new Error('这套试卷还没有题目包，请重新生成题库');
+        state.exam = name;
+        state.meta = { year: meta.year || '', region: meta.region || '', total: meta.total || 0 };
+        return loadJson('/data/papers/' + meta.key + '.json');
+      })
+      .then(function (paper) {
+        buildPaper(paper);
+        els.meta.textContent = [state.meta.year ? state.meta.year + ' 年' : '', state.meta.region, '共 ' + state.items.length + ' 题']
+          .filter(Boolean).join(' · ');
 
-        // 真实试卷顺序：政治理论 → 常识判断 → 言语理解 → 数量关系 → 判断推理 → 资料分析
-        var order = {};
-        MODULES.forEach(function (m, i) { order[m.id] = i; });
-        var items = (paper.items || []).filter(function (it) { return MODULE_NAME[it.moduleId]; });
-        items.sort(function (a, b) {
-          return (order[a.moduleId] - order[b.moduleId]) || ((a.number || 0) - (b.number || 0));
-        });
-        if (!items.length) throw new Error('这套试卷暂无题目');
-
-        var need = [];
-        items.forEach(function (it) { if (need.indexOf(it.moduleId) < 0) need.push(it.moduleId); });
-
-        return Promise.all(need.map(function (id) { return loadJson('/data/questions-' + id + '.json'); }))
-          .then(function (files) {
-            var bank = {};
-            need.forEach(function (id, i) {
-              var map = {};
-              files[i].forEach(function (q) { map[q.id] = q; });
-              bank[id] = map;
-            });
-
-            // 按模块累计题号：保证题号 1..N 连续，与真实试卷一致
-            var offset = {};
-            var cursor = 0;
-            MODULES.forEach(function (m) {
-              offset[m.id] = cursor;
-              cursor += items.filter(function (it) { return it.moduleId === m.id; }).length;
-            });
-
-            state.items = [];
-            items.forEach(function (it) {
-              var q = bank[it.moduleId] && bank[it.moduleId][it.qid];
-              if (!q) return;
-              state.items.push({
-                qid: it.qid,
-                moduleId: it.moduleId,
-                module: MODULE_NAME[it.moduleId],
-                chapter: it.chapter || q.chapter || '',
-                number: offset[it.moduleId] + state.items.filter(function (x) { return x.moduleId === it.moduleId; }).length + 1,
-                sourceNumber: it.number,
-                q: q
-              });
-            });
-            if (!state.items.length) throw new Error('这套试卷的题目未能匹配');
-
-            state.meta.total = state.items.length;
-            els.meta.textContent = [state.meta.year ? state.meta.year + ' 年' : '', state.meta.region, '共 ' + state.items.length + ' 题']
-              .filter(Boolean).join(' · ');
-
-            restore();
-            if (!state.startedAt && !state.submitted) {
-              renderAll();
-              showStart();
-            } else {
-              renderAll();
-              if (state.submitted) {
-                els.timer.textContent = fmtTime(state.elapsed);
-              } else {
-                startTimer();
-              }
-            }
-          });
+        restore();
+        renderAll();
+        if (!state.startedAt && !state.submitted) {
+          showStart();
+        } else if (state.submitted) {
+          els.timer.textContent = fmtTime(state.elapsed);
+        } else {
+          startTimer();
+        }
       })
       .catch(function (err) {
         fail(err.message);
       });
+  }
+
+  // 整卷题目按真实模块顺序排列，题号按模块累计得到连续的 1..N
+  function buildPaper(paper) {
+    var order = {};
+    MODULES.forEach(function (m, i) { order[m.id] = i; });
+    var items = (paper.items || []).filter(function (it) { return MODULE_NAME[it.moduleId]; });
+    items.sort(function (a, b) {
+      return (order[a.moduleId] - order[b.moduleId]) || ((a.number || 0) - (b.number || 0));
+    });
+    if (!items.length) throw new Error('这套试卷暂无题目');
+
+    var offset = {};
+    var cursor = 0;
+    MODULES.forEach(function (m) {
+      offset[m.id] = cursor;
+      cursor += items.filter(function (it) { return it.moduleId === m.id; }).length;
+    });
+
+    var counters = {};
+    state.items = items.map(function (it) {
+      var within = counters[it.moduleId] || 0;
+      counters[it.moduleId] = within + 1;
+      return {
+        qid: it.qid,
+        moduleId: it.moduleId,
+        module: MODULE_NAME[it.moduleId],
+        chapter: it.chapter || '',
+        number: offset[it.moduleId] + within + 1,
+        sourceNumber: it.number,
+        q: {
+          id: it.qid,
+          stem: it.stem,
+          options: it.options,
+          answer: it.answer,
+          analysis: it.analysis,
+          material: it.material,
+          exam: paper.exam,
+          chapter: it.chapter
+        }
+      };
+    });
+    state.meta.total = state.items.length;
   }
 
   function fail(message) {

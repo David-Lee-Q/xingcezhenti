@@ -6,6 +6,9 @@ images.pak
 images.index.json
 .DS_Store
 
+# 按卷题目包：由 scripts/build-papers.mjs 从题库现场生成
+data/papers/
+
 # 本地密钥与运营账号，不提交
 execution-config.json
 assets/admin/credentials.local.js
