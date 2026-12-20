@@ -153,7 +153,8 @@
   /* ---------------- 组卷 ---------------- */
 
   function loadJson(url) {
-    return fetch(url, { cache: 'force-cache' }).then(function (res) {
+    // 题库会持续补充：必须走协商缓存（ETag），否则旧索引与题目包会被永久命中
+    return fetch(url, { cache: 'no-cache' }).then(function (res) {
       if (!res.ok) throw new Error('数据加载失败：' + url);
       return res.json();
     });

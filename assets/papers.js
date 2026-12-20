@@ -121,7 +121,7 @@
     if (!els) return;
     var books = filtered();
     els.sub.textContent = '共 ' + state.books.length + ' 套试卷 · ' + state.total +
-      ' 道去重真题，当前书架 ' + books.length + ' 本（每页 ' + PER_PAGE + ' 本）';
+      ' 道卷内题次，当前书架 ' + books.length + ' 本（每页 ' + PER_PAGE + ' 本）';
 
     if (!books.length) {
       els.shelf.innerHTML = '<p class="paper-empty">没有匹配的试卷，换个关键词、年份或地区试试。</p>';
@@ -150,7 +150,8 @@
 
   function fetchBooks() {
     if (loadPromise) return loadPromise;
-    loadPromise = fetch('/data/papers.index.json', { cache: 'force-cache' })
+    // 题库会持续补充：必须走协商缓存（ETag），否则旧索引会被浏览器缓存挡住
+    loadPromise = fetch('/data/papers.index.json', { cache: 'no-cache' })
       .then(function (res) {
         if (!res.ok) throw new Error('试卷索引未生成');
         return res.json();
